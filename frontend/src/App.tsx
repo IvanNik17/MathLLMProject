@@ -10,6 +10,7 @@ import AnswerPage from './pages/AnswerPage';
 import CheckingPage from './pages/CheckingPage';
 import FeedbackPage from './pages/FeedbackPage';
 import NewProblemPage from './pages/NewProblemPage';
+import { isCorrectVerdict } from './components/feedback/verdicts';
 import { createCustomProblem, loadCustomProblems, saveCustomProblems } from './storage/customProblems';
 import './App.css';
 
@@ -47,6 +48,8 @@ export default function App() {
   // The current attempt at the current problem
   const [phase, setPhase] = useState<Phase>('answering');
   const [answers, setAnswers] = useState<string[]>([]);
+  // The period the student gave, or null if they said the function isn't periodic
+  const [period, setPeriod] = useState<string | null>(null);
   const [result, setResult] = useState<AttemptResult | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   // The backend's latest report while it checks the attempt (which step it's on)
@@ -70,19 +73,19 @@ export default function App() {
     };
   }, []);
 
-  async function handleSubmit(problem: Problem, submittedAnswers: string[]) {
+  async function handleSubmit(problem: Problem, submittedAnswers: string[], submittedPeriod: string | null) {
     setAnswers(submittedAnswers);
+    setPeriod(submittedPeriod);
     setSubmitError(null);
     setCheckingStatus(null);
     setPhase('checking');
 
     try {
-      const attemptResult = await submitAttempt(problem, submittedAnswers, setCheckingStatus);
+      const attemptResult = await submitAttempt(problem, submittedAnswers, submittedPeriod, setCheckingStatus);
       setResult(attemptResult);
       setPhase('feedback');
       // Remember correctly solved problems, for the ticks in the problem list.
-      const isCorrect = attemptResult.verdict === 'correct' || attemptResult.verdict === 'correct_no_roots';
-      if (isCorrect && !solvedProblemIds.includes(problem.id)) {
+      if (isCorrectVerdict(attemptResult.verdict) && !solvedProblemIds.includes(problem.id)) {
         setSolvedProblemIds([...solvedProblemIds, problem.id]);
       }
     } catch (error) {
@@ -104,6 +107,7 @@ export default function App() {
   function selectProblem(index: number) {
     setProblemIndex(index);
     setAnswers([]);
+    setPeriod(null);
     setResult(null);
     setSubmitError(null);
     setPhase('answering');
@@ -155,6 +159,7 @@ export default function App() {
       // The problem being worked on is gone, so start fresh on the first one. The list stays open.
       setProblemIndex(0);
       setAnswers([]);
+      setPeriod(null);
       setResult(null);
       setSubmitError(null);
     } else if (removedIndex < problemIndex) {
@@ -193,13 +198,14 @@ export default function App() {
     const problem = allProblems[problemIndex];
 
     if (phase === 'checking') {
-      return <CheckingPage problem={problem} answers={answers} status={checkingStatus} />;
+      return <CheckingPage problem={problem} answers={answers} period={period} status={checkingStatus} />;
     }
     if (phase === 'feedback' && result) {
       return (
         <FeedbackPage
           problem={problem}
           answers={answers}
+          period={period}
           result={result}
           onTryAgain={handleTryAgain}
           onNextProblem={handleNextProblem}
@@ -212,8 +218,9 @@ export default function App() {
         key={problem.id}
         problem={problem}
         initialAnswers={answers}
+        initialPeriod={period}
         errorMessage={submitError}
-        onSubmit={(submittedAnswers) => handleSubmit(problem, submittedAnswers)}
+        onSubmit={(submittedAnswers, submittedPeriod) => handleSubmit(problem, submittedAnswers, submittedPeriod)}
       />
     );
   }

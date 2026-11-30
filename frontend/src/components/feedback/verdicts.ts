@@ -16,7 +16,23 @@ const VERDICT_DISPLAYS: Record<Verdict, VerdictDisplay> = {
   wrong_root: { title: 'Not quite', subtitle: "Your answer isn't a solution", tone: 'incorrect' },
   no_real_roots: { title: 'Not quite', subtitle: 'This equation has no real solutions', tone: 'incorrect' },
   correct_no_roots: { title: 'Correct', subtitle: 'This equation has no real solutions', tone: 'correct' },
+  correct_period: { title: 'Correct', subtitle: 'You found the solutions and the period', tone: 'correct' },
+  missing_period: {
+    title: 'Partly correct',
+    subtitle: 'Your solutions are right, but the function is periodic',
+    tone: 'partial',
+  },
+  wrong_period: {
+    title: 'Partly correct',
+    subtitle: "Your solutions are right, but the period isn't",
+    tone: 'partial',
+  },
 };
+
+/** True for the verdicts that mean the whole answer was right (used for the ticks in the problem list) */
+export function isCorrectVerdict(verdict: string) {
+  return VERDICT_DISPLAYS[verdict as Verdict]?.tone === 'correct';
+}
 
 /** Shown instead of missed_root when the student answered "no real solutions" but there are some */
 const NO_ANSWER_MISSED: VerdictDisplay = {

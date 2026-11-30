@@ -36,6 +36,13 @@ export function startTutorial(
             }
         },
         {
+          element: "#periodic",
+            popover: {
+              title: "Periodic Functions",
+                description: "If the function repeats itself, tick this box. Then enter the solutions within one period, and the length of the period."
+            }
+        },
+        {
             element: "#shortcuts",
             popover: {
                 title: "Shortcuts",

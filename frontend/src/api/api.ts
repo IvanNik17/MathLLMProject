@@ -53,10 +53,14 @@ export async function checkCustomProblem(equationLatex: string): Promise<Checked
   });
 }
 
-/** Sends the student's answers for a problem and waits for the backend's verdict. */
+/**
+ * Sends the student's answers for a problem and waits for the backend's verdict.
+ * `period` is the period the student typed (LaTeX), or null if they said the function isn't periodic.
+ */
 export async function submitAttempt(
   problem: Problem,
   answers: string[],
+  period: string | null,
   onProgress?: (status: AttemptStatus) => void,
 ): Promise<AttemptResult> {
   // The backend knows its own problems by id. It doesn't store the student's own problems, so for those we send the equation itself.
@@ -70,6 +74,7 @@ export async function submitAttempt(
     body: JSON.stringify({
       ...whichProblem,
       answers: answers,
+      period: period,
     }),
   });
 

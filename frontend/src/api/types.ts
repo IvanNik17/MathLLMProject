@@ -25,7 +25,11 @@ export type Verdict =
   | 'missed_root'
   | 'extra_root'
   | 'wrong_root'
-  | 'no_real_roots';
+  | 'no_real_roots'
+  // Only for periodic functions, when the solutions are right:
+  | 'correct_period'
+  | 'missing_period'
+  | 'wrong_period';
 
 /** The steps the backend works through for each attempt, in order. */
 export type AttemptStage = 'checking_math' | 'writing_feedback' | 'animating';
@@ -49,6 +53,8 @@ export type AttemptResult = {
   problem_id: number | null;
   answers: string[];
   student_roots: number[];
+  /** The period the student typed (LaTeX), or null if they said the function isn't periodic */
+  period: string | null;
   verdict: Verdict;
   explanation_text: string;
   /** null if the animation couldn't be made (written feedback still arrives) */

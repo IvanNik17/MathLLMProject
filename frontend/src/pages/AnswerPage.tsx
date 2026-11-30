@@ -10,24 +10,38 @@ import HelpChat from '../components/help/HelpChat';
 type AnswerPageProps = {
   problem: Problem;
   initialAnswers: string[];
+  /** The period from the previous attempt, or null if there was none (or it said "not periodic") */
+  initialPeriod: string | null;
   errorMessage: string | null;
-  onSubmit: (answers: string[]) => void;
+  /** `period` is null when the student says the function isn't periodic */
+  onSubmit: (answers: string[], period: string | null) => void;
 };
 
-export default function AnswerPage({ problem, initialAnswers, errorMessage, onSubmit}: AnswerPageProps) {
+export default function AnswerPage({ problem, initialAnswers, initialPeriod, errorMessage, onSubmit}: AnswerPageProps) {
   const [answers, setAnswers] = useState<AnswerEntry[]>(() =>
     initialAnswers.length > 0 ? initialAnswers.map((latex) => createAnswer(latex)) : [createAnswer()],
   );
+  // null: "not periodic" (the tick box is unticked)
+  const [period, setPeriod] = useState<string | null>(initialPeriod);
 const [isHelpOpen, setIsHelpOpen] = useState(false);
   // Only allow checking once no empty boxes are left (e.g. a fraction with nothing below the line).
   // MathLive writes an empty box as "\placeholder{}" in the LaTeX.
   const filledAnswers = answers.map((answer) => answer.latex).filter((latex) => latex.trim() !== '');
-  const hasEmptyBoxes = filledAnswers.some((latex) => latex.includes('\\placeholder'));
+  const hasEmptyBoxes = [...filledAnswers, period ?? ''].some((latex) => latex.includes('\\placeholder'));
   // Removing every row means "no real solutions" and sends an empty list.
   // Rows that are all left blank are not the same thing, so they can't be checked.
   const answersNoRoots = answers.length === 0;
   const onlyBlankRows = !answersNoRoots && filledAnswers.length === 0;
-  const canCheck = !hasEmptyBoxes && !onlyBlankRows;
+  // Ticking "periodic" means a period has to be given too
+  const periodMissing = period !== null && period.trim() === '';
+  const canCheck = !hasEmptyBoxes && !onlyBlankRows && !periodMissing;
+
+  // What the help chat is told the student has written so far
+  const solutionsText = answersNoRoots
+    ? 'No real solutions'
+    : answers.map((answer) => answer.latex).filter(Boolean).join(', ');
+  const periodText =
+    period === null ? '' : periodMissing ? '; periodic, period not entered yet' : `; period = ${period}`;
   return (
     <div className="answer-page">
 
@@ -38,13 +52,24 @@ const [isHelpOpen, setIsHelpOpen] = useState(false);
         <MathDisplay latex={problem.equationLatex} className="answer-page__equation" />
       </section>
 
-      <AnswerInput variable={problem.variable} answers={answers} onAnswersChange={setAnswers}/>
+      <AnswerInput
+        variable={problem.variable}
+        answers={answers}
+        onAnswersChange={setAnswers}
+        period={period}
+        onPeriodChange={setPeriod}
+      />
 
       <div className="answer-page__actions">
         {hasEmptyBoxes && <p className="answer-page__hint">Fill in the empty boxes first</p>}
         {onlyBlankRows && (
           <p className="answer-page__hint">
             Type a solution, or remove the row if there are no solutions
+          </p>
+        )}
+        {periodMissing && !hasEmptyBoxes && (
+          <p className="answer-page__hint">
+            Type the period, or untick "Is the function periodic?"
           </p>
         )}
         {errorMessage && <p className="answer-page__error">{errorMessage}</p>}
@@ -62,7 +87,7 @@ const [isHelpOpen, setIsHelpOpen] = useState(false);
           type="button"
           className="button button--primary answer-page__check"
           disabled={!canCheck}
-          onClick={() => onSubmit(filledAnswers)}
+          onClick={() => onSubmit(filledAnswers, period)}
         >
           Check answer
         </button>
@@ -71,14 +96,7 @@ const [isHelpOpen, setIsHelpOpen] = useState(false);
  {isHelpOpen && (
   <HelpChat
     problem={`${problem.title}: ${problem.equationLatex}`}
-    studentAnswer={
-      answersNoRoots
-        ? 'No real solutions'
-        : answers
-            .map((answer) => answer.latex)
-            .filter(Boolean)
-            .join(', ')
-    }
+    studentAnswer={solutionsText + periodText}
     onClose={() => setIsHelpOpen(false)}
   />
 )}

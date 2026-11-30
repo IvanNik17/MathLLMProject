@@ -13,7 +13,7 @@ from api_communication.attempt_jobs import AttemptRunner
 from api_communication.custom_problems import CustomProblemChecker, ServerBusyError
 from api_communication.problems import MAX_SOLUTIONS, ProblemBook, ProblemError
 from llm.llm_explainer import LLMExplainer
-from math_helper.expression_converter import AnswerFormatError, parse_numeric_answer
+from math_helper.expression_converter import AnswerFormatError, parse_numeric_answer, parse_period_answer
 from visualize.manim_renderer import ManimRenderer
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -86,6 +86,8 @@ class AttemptRequest(BaseModel):
     # ...or the equation of a problem the student typed in themselves
     equation_latex: str | None = None
     answers: list[str]
+    # The period the student typed, in LaTeX. None (or left out) means the student answered that the function isn't periodic.
+    period: str | None = None
 
 class HelpRequest(BaseModel):
     problem: str
@@ -155,6 +157,14 @@ async def create_attempt(request: AttemptRequest):
         except AnswerFormatError as exc:
             answer_errors.append(f"Answer {index}: {exc}")
 
+    # The period as SymPy text (e.g. "2*pi"), or None if the student said the function isn't periodic
+    student_period = None
+    if request.period is not None:
+        try:
+            student_period = await asyncio.to_thread(parse_period_answer, request.period)
+        except AnswerFormatError as exc:
+            answer_errors.append(f"Period: {exc}")
+
     if answer_errors:
         raise HTTPException(
             status_code=422,
@@ -173,7 +183,7 @@ async def create_attempt(request: AttemptRequest):
             },
         )
 
-    job = runner.start(problem, request.answers, student_roots)
+    job = runner.start(problem, request.answers, student_roots, request.period, student_period)
     return job.to_json()
 
 

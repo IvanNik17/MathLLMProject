@@ -5,6 +5,8 @@ import './CheckingPage.css';
 type CheckingPageProps = {
   problem: Problem;
   answers: string[];
+  /** The period the student gave, or null if they said the function isn't periodic */
+  period: string | null;
   /** The backend's latest report on the attempt, or null before the first one arrives */
   status: AttemptStatus | null;
 };
@@ -19,14 +21,14 @@ const STAGE_NAMES: Record<AttemptStage, string> = {
 const STAGE_ORDER: AttemptStage[] = ['checking_math', 'writing_feedback', 'animating'];
 
 /* Shown while the backend works on the attempt */
-export default function CheckingPage({ problem, answers, status }: CheckingPageProps) {
+export default function CheckingPage({ problem, answers, period, status }: CheckingPageProps) {
   // Before the first report, treat it as being on the first step
   const currentStage = status?.stage ?? 'checking_math';
   const currentIndex = STAGE_ORDER.indexOf(currentStage as AttemptStage);
 
   return (
     <div className="checking-page">
-      <AttemptSummary problem={problem} answers={answers} layout="column" />
+      <AttemptSummary problem={problem} answers={answers} period={period} layout="column" />
 
       {/* role="status" makes screen readers announce the text inside */}
       <div className="checking-page__card" role="status">

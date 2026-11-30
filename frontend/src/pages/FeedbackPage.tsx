@@ -7,18 +7,20 @@ import './FeedbackPage.css';
 type FeedbackPageProps = {
   problem: Problem;
   answers: string[];
+  /** The period the student gave, or null if they said the function isn't periodic */
+  period: string | null;
   result: AttemptResult;
   onTryAgain: () => void;
   onNextProblem: () => void;
 };
 
 /** The backend's verdict, written feedback and explanation video. */
-export default function FeedbackPage({ problem, answers, result, onTryAgain, onNextProblem }: FeedbackPageProps) {
+export default function FeedbackPage({ problem, answers, period, result, onTryAgain, onNextProblem }: FeedbackPageProps) {
   const [videoFailed, setVideoFailed] = useState(false);
 
   return (
     <div className="feedback-page">
-      <AttemptSummary problem={problem} answers={answers} layout="row" />
+      <AttemptSummary problem={problem} answers={answers} period={period} layout="row" />
 
       <div className="feedback-page__body">
         <div className="feedback-page__video-frame">

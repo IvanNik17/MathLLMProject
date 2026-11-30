@@ -7,6 +7,7 @@ Which equations may be used as problems. Run from the project root with:
 import pytest
 
 from api_communication.problems import ProblemError, build_custom_problem, check_equation
+from math_helper.expression_converter import AnswerFormatError, parse_period_answer
 
 
 @pytest.mark.parametrize("latex, expression", [
@@ -21,6 +22,21 @@ from api_communication.problems import ProblemError, build_custom_problem, check
 ])
 def test_usable_equations(latex, expression):
     assert check_equation(latex)[1] == expression
+    assert check_equation(latex)[2] is False
+
+
+# Solutions that keep repeating. Students enter the ones from 0 up to one period, plus the period.
+@pytest.mark.parametrize("latex, expression", [
+    (r"\sin(x) = 0", "sin(x)"),
+    (r"\cos(x) = 0", "cos(x)"),
+    (r"\tan(x) = 1", "tan(x) - 1"),
+    (r"\sin(x) = \frac{1}{2}", "sin(x) - 1/2"),
+    (r"\sin(2x) = 0", "sin(2*x)"),
+])
+def test_periodic_equations(latex, expression):
+    _, checked_expression, periodic = check_equation(latex)
+    assert checked_expression == expression
+    assert periodic is True
 
 
 @pytest.mark.parametrize("latex, part_of_message", [
@@ -34,9 +50,11 @@ def test_usable_equations(latex, expression):
     (r"x^2 < 4", "Use ="),
     (r"\frac{x}{0} = 1", "divided by zero"),
     # Infinitely many solutions
-    (r"\sin(x) = 0", "keep repeating"),
-    (r"\tan(x) = 1", "keep repeating"),
+    (r"x\sin(x) = 0", "fixed period"),
     (r"(x-1)^2 = x^2 - 2x + 1", "whole range"),
+    # Periodic, but the engine's solutions aren't the ones from 0 up to one period
+    (r"\sin(x) + \cos(x) = 0", "every solution"),
+    (r"\tan(x) = -1", "every solution"),
     # The engine's answer would be wrong or incomplete
     (r"\sqrt[3]{x} = -2", "every solution"),
     (r"x^x = 2", "can't be sure"),
@@ -60,3 +78,25 @@ def test_custom_problem_has_no_id():
         "equationLatex": "x^2 = 9",
         "variable": "x",
     }
+    assert not problem.periodic
+
+
+@pytest.mark.parametrize("latex, expression", [
+    (r"2\pi", "2*pi"),
+    (r"\frac{\pi}{2}", "pi/2"),
+    ("6.28", "6.28000000000000"),
+])
+def test_period_answers(latex, expression):
+    assert parse_period_answer(latex) == expression
+
+
+@pytest.mark.parametrize("latex, part_of_message", [
+    (r"-2\pi", "more than 0"),
+    ("0", "more than 0"),
+    (r"T = 2\pi", "not an equation"),
+    (r"2\pi x", "should be a number"),
+])
+def test_refused_period_answers(latex, part_of_message):
+    with pytest.raises(AnswerFormatError) as error:
+        parse_period_answer(latex)
+    assert part_of_message in str(error.value)

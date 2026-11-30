@@ -31,6 +31,9 @@ class Problem:
     variable: str
     # The same equation as SymPy text, moved to the form "expression = 0"
     expression: str
+    # True when the solutions keep repeating (like sin(x) = 0). Answers to these are checked with MathProblemParser.parse_periodic_equation.
+    # Not sent to the frontend: deciding whether the function is periodic is part of the student's answer.
+    periodic: bool = False
 
     def to_json(self):
         """What the frontend receives."""
@@ -61,11 +64,11 @@ class ProblemError(Exception):
 def check_equation(latex):
     """Decides whether an equation can be used as a problem.
 
-    Returns (latex, expression): the tidied LaTeX to show, and the same equation as SymPy text moved to the form "expression = 0".
+    Returns (latex, expression, periodic): the tidied LaTeX to show, the same equation as SymPy text moved to the form "expression = 0", and whether its solutions keep repeating.
     Raises ProblemError, saying what is wrong, for anything the rest of the system couldn't handle correctly.
 
     Both problems.json and the equations students type in go through here, so they follow the same rules.
-    An equation with no solutions is fine. One with infinitely many (sin(x) = 0) is refused for now: see the note in _all_real_solutions.
+    An equation with no solutions is fine. So is one whose solutions keep repeating (sin(x) = 0), as long as the engine finds every solution in one period: see _all_real_solutions.
     """
     latex = latex.strip()
 
@@ -112,7 +115,9 @@ def check_equation(latex):
         raise ProblemError("The math engine can't solve this kind of equation yet.") from exc
 
     # MathEngine quietly returns only some of the solutions for a few kinds of equation, and answers would then be marked wrongly. So the solutions are worked out a second way, and the two must agree.
-    if not _same_numbers(solutions, _all_real_solutions(expression_text)):
+    # For a periodic equation, "every solution" means every solution from 0 up to one period, which is what students are asked to enter.
+    all_solutions, period = _all_real_solutions(expression_text)
+    if not _same_numbers(solutions, all_solutions):
         raise ProblemError("The math engine can't find every solution of this equation yet.")
 
     if len(solutions) > MAX_SOLUTIONS:
@@ -131,29 +136,30 @@ def check_equation(latex):
         raise ProblemError("This equation can't be drawn as a graph.") from exc
 
     # The tidied LaTeX is what gets shown: MathLive writes some things (\mleft, \exponentialE) that KaTeX can't display
-    return normalize_latex(latex), expression_text
+    return normalize_latex(latex), expression_text, period is not None
 
 
 def _all_real_solutions(expression_text):
-    """Every real solution as a sorted list of numbers, or a ProblemError if there is no such list.
+    """The real solutions, worked out independently of MathEngine.solve_equation, so the two can be compared.
+
+    Returns (solutions, period):
+      - an equation with a list of solutions: (every solution, None)
+      - a periodic equation: (every solution from 0 up to, but not including, one period, the period)
+    Raises a ProblemError when there is no such list, or SymPy can't be sure it has found it.
 
     Uses SymPy's solveset. Unlike solve (which MathEngine uses), solveset says so when an equation has infinitely many solutions, and when it can't be sure it found them all.
-
-    Periodic equations are refused here. MathEngine.solve_periodic_equation and the period scenes exist, but the web app can't use them yet (there is no way to enter a period, and attempt_jobs always calls MathProblemParser.parse). When that is in place, this is where to let them through.
     """
+    x = sp.Symbol("x")
     try:
-        solutions = sp.solveset(sp.sympify(expression_text), sp.Symbol("x"), sp.S.Reals)
+        solutions = sp.solveset(sp.sympify(expression_text), x, sp.S.Reals)
     except Exception as exc:
         raise ProblemError("The math engine can't solve this kind of equation yet.") from exc
 
     if solutions.is_empty:
-        return []
+        return [], None
 
     if isinstance(solutions, sp.FiniteSet):
-        try:
-            return sorted(float(solution) for solution in solutions)
-        except (TypeError, ValueError) as exc:
-            raise ProblemError("The math engine can't solve this kind of equation yet.") from exc
+        return _as_numbers(solutions), None
 
     # A ConditionSet is SymPy saying "the solutions are whichever x make this true"
     if solutions.has(sp.ConditionSet):
@@ -161,13 +167,44 @@ def _all_real_solutions(expression_text):
 
     # ImageSet is how SymPy writes "one solution for every whole number n", e.g. x = n*pi
     if solutions.has(sp.ImageSet):
-        raise ProblemError(
-            "This equation has infinitely many solutions that keep repeating (like sin(x) = 0). Those can't be used as problems yet."
-        )
+        return _solutions_in_one_period(expression_text)
     if solutions.has(sp.Interval):
         raise ProblemError("This is true for a whole range of x values, so there is no list of solutions to find.")
 
     raise ProblemError("The math engine can't be sure it finds every solution of this equation, so it can't be used yet.")
+
+
+def _solutions_in_one_period(expression_text):
+    """(solutions from 0 up to one period, the period) for an equation whose solutions keep repeating."""
+    try:
+        _, period = MathEngine.solve_periodic_equation(expression_text)
+    except Exception as exc:
+        raise ProblemError("The math engine can't solve this kind of equation yet.") from exc
+
+    # Repeating solutions without a periodic function, e.g. x*sin(x) = 0 has x = 0 plus every multiple of pi but no period
+    if period is None or not period.is_positive:
+        raise ProblemError(
+            "This equation has infinitely many solutions, but they don't repeat with a fixed period, so it can't be used yet."
+        )
+
+    try:
+        one_period = sp.solveset(
+            sp.sympify(expression_text), sp.Symbol("x"), sp.Interval.Ropen(0, period)
+        )
+    except Exception as exc:
+        raise ProblemError("The math engine can't solve this kind of equation yet.") from exc
+
+    if not isinstance(one_period, sp.FiniteSet):
+        raise ProblemError("The math engine can't be sure it finds every solution of this equation, so it can't be used yet.")
+
+    return _as_numbers(one_period), period
+
+
+def _as_numbers(finite_set):
+    try:
+        return sorted(float(solution) for solution in finite_set)
+    except (TypeError, ValueError) as exc:
+        raise ProblemError("The math engine can't solve this kind of equation yet.") from exc
 
 
 def _same_numbers(first, second, tolerance=1e-4):
@@ -178,13 +215,14 @@ def _same_numbers(first, second, tolerance=1e-4):
 
 def build_custom_problem(latex):
     """A Problem from an equation a student typed in, or a ProblemError saying why not."""
-    latex, expression = check_equation(latex)
+    latex, expression, periodic = check_equation(latex)
     return Problem(
         id=None,
         title="Your problem",
         equation_latex=latex,
         variable="x",
         expression=expression,
+        periodic=periodic,
     )
 
 
@@ -210,7 +248,7 @@ def _build_problem(entry, position):
         raise ProblemFileError(f"{where}: the variable must be x (the engine only solves for x)")
 
     try:
-        latex, expression_text = check_equation(entry["equationLatex"])
+        latex, expression_text, periodic = check_equation(entry["equationLatex"])
     except ProblemError as exc:
         cause = exc.__cause__
         detail = f" ({type(cause).__name__}: {cause})" if cause else ""
@@ -222,6 +260,7 @@ def _build_problem(entry, position):
         equation_latex=latex,
         variable=variable,
         expression=expression_text,
+        periodic=periodic,
     )
 
 
@@ -292,7 +331,8 @@ if __name__ == "__main__":
     try:
         for problem in load_problems(PROBLEMS_FILE):
             roots = MathEngine.solve_equation(problem.expression)
-            print(f"{problem.id:>3}  {problem.equation_latex:<30} -> {problem.expression:<25} roots {roots}")
+            periodic = "  (periodic)" if problem.periodic else ""
+            print(f"{problem.id:>3}  {problem.equation_latex:<30} -> {problem.expression:<25} roots {roots}{periodic}")
         print("All problems OK.")
     except ProblemFileError as exc:
         print(exc)

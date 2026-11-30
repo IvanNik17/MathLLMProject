@@ -173,6 +173,28 @@ def parse_numeric_answer(latex: str, variable: str = "x") -> float:
             raise AnswerFormatError(f"Write just the value of {variable}, not an equation.")
         expression = expression.rhs
 
+    return _real_number(expression)
+
+
+def parse_period_answer(latex: str) -> str:
+    """The period a student typed, as SymPy text (2\\pi -> "2*pi").
+
+    Returned as exact text rather than a float, because MathProblemParser.parse_periodic_equation compares it with the real period symbolically: 2*pi matches, but 6.283185 would not.
+    Raises AnswerFormatError for anything that isn't a single positive number.
+    """
+    expression = latex_to_sympy(latex)
+
+    if isinstance(expression, sp.Equality):
+        raise AnswerFormatError("Write just the length of the period, not an equation.")
+
+    if _real_number(expression) <= 0:
+        raise AnswerFormatError("A period is a length, so it must be more than 0.")
+
+    return str(expression)
+
+
+def _real_number(expression) -> float:
+    """The value of an expression that should be a single real number, or an AnswerFormatError saying why it isn't one."""
     leftover_letters = sorted(str(s) for s in expression.free_symbols)
     if leftover_letters:
         raise AnswerFormatError(

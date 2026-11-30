@@ -15,12 +15,18 @@ log = logging.getLogger(__name__)
 # The stages a student sees, in order. "done" and "failed" end a job.
 STAGES = ["checking_math", "writing_feedback", "animating"]
 
+# Verdicts for a fully correct answer. Their video is the same for every student, so it is made once per problem and reused.
+CORRECT_VERDICTS = ("correct", "correct_no_roots", "correct_period")
+
 
 @dataclass
 class AttemptJob:
     problem: Problem
     answers: list[str]
     student_roots: list[float]
+    # The period as the student typed it (LaTeX), and as SymPy text. Both None when the student answered that the function isn't periodic.
+    period_latex: str | None = None
+    student_period: str | None = None
 
     id: str = field(default_factory=lambda: uuid.uuid4().hex)
     created_at: float = field(default_factory=time.time)
@@ -69,8 +75,14 @@ class AttemptRunner:
     def unfinished_count(self):
         return sum(1 for job in self.jobs.values() if not job.finished)
 
-    def start(self, problem, answers, student_roots):
-        job = AttemptJob(problem=problem, answers=answers, student_roots=student_roots)
+    def start(self, problem, answers, student_roots, period_latex=None, student_period=None):
+        job = AttemptJob(
+            problem=problem,
+            answers=answers,
+            student_roots=student_roots,
+            period_latex=period_latex,
+            student_period=student_period,
+        )
         self.jobs[job.id] = job
 
         task = asyncio.create_task(self._run(job))
@@ -109,11 +121,9 @@ class AttemptRunner:
 
     async def _pipeline(self, job):
         job.stage = "checking_math"
-        plan = await asyncio.to_thread(
-            MathProblemParser.parse, job.problem.expression, job.student_roots
-        )
+        plan = await asyncio.to_thread(self._check_math, job)
 
-        if plan.explanation_type in ("correct", "correct_no_roots"):
+        if plan.explanation_type in CORRECT_VERDICTS:
             await self._correct_answer(job, plan)
             return
 
@@ -122,6 +132,16 @@ class AttemptRunner:
             job, plan, save=lambda mp4: self.store.save_attempt_video(job.id, mp4)
         )
         self._finish(job, plan, text, video_url, reused=False)
+
+    @staticmethod
+    def _check_math(job):
+        if job.problem.periodic:
+            # A missing period (student_period None) is one of the things parse_periodic_equation checks for
+            return MathProblemParser.parse_periodic_equation(
+                job.problem.expression, job.student_roots, job.student_period
+            )
+        # Not periodic. If the student gave a period anyway, it isn't marked: there is no verdict or scene for "this function isn't periodic" yet.
+        return MathProblemParser.parse(job.problem.expression, job.student_roots)
 
     async def _correct_answer(self, job, plan):
         stored = self.store.find_correct(job.problem)
@@ -202,6 +222,8 @@ class AttemptRunner:
             "problem_id": job.problem.id,
             "answers": job.answers,
             "student_roots": job.student_roots,
+            # The period as the student typed it, or None if they said the function isn't periodic
+            "period": job.period_latex,
             "verdict": plan.explanation_type,
             "explanation_text": text,
             # None if the animation couldn't be made

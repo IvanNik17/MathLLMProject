@@ -103,6 +103,62 @@
   border-color: var(--color-accent-soft);
 }
 
+/* --- "Is the function periodic?" and the period field --- */
+
+.period-input {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.period-input__toggle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  align-self: flex-start;
+  padding: 10px 18px 10px 10px;
+  font-size: 20px;
+  color: var(--color-text-muted);
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+}
+
+.period-input__toggle:hover {
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+
+.period-input__toggle.is-checked {
+  color: var(--color-text);
+  border-color: var(--color-accent-soft);
+}
+
+/* The ✓ / ✕ box */
+.period-input__box {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-size: 22px;
+  color: var(--color-text-faint);
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-small);
+}
+
+.period-input__toggle.is-checked .period-input__box {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.period-input__hint {
+  margin: 0;
+  font-size: 16px;
+  color: var(--color-text-muted);
+}
+
 /* --- Shortcut buttons + Clear --- */
 
 .answer-card__toolbar {

@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import type { MathfieldElement } from 'mathlive';
 import AnswerRow from './AnswerRow';
+import PeriodInput from './PeriodInput';
 import ShortcutButtons from './ShortcutButtons';
 import { createAnswer, type AnswerEntry } from './answerEntry';
 import type { MathShortcut } from './shortcuts';
@@ -13,9 +14,18 @@ type AnswerInputProps = {
   answers: AnswerEntry[];
   /** Called with the updated list whenever the student changes anything */
   onAnswersChange: (answers: AnswerEntry[]) => void;
+  /** The period typed so far (LaTeX), or null if the student says the function isn't periodic. The parent page owns this too. */
+  period: string | null;
+  onPeriodChange: (period: string | null) => void;
 };
 
-export default function AnswerInput({ variable, answers, onAnswersChange }: AnswerInputProps) {
+export default function AnswerInput({
+  variable,
+  answers,
+  onAnswersChange,
+  period,
+  onPeriodChange,
+}: AnswerInputProps) {
   // A ref to he math field the student used last. Needed because shortcut buttons insert into this one.
   const activeFieldRef = useRef<MathfieldElement | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -37,6 +47,7 @@ export default function AnswerInput({ variable, answers, onAnswersChange }: Answ
   function clearAll() {
     activeFieldRef.current = null;
     onAnswersChange([createAnswer()]);
+    onPeriodChange(null);
   }
 
   function insertShortcut(shortcut: MathShortcut) {
@@ -81,6 +92,12 @@ export default function AnswerInput({ variable, answers, onAnswersChange }: Answ
       <button type="button" className="answer-card__add" onClick={addSolution} id="add-solution">
         + Add a solution
       </button>
+
+      <PeriodInput
+        period={period}
+        onPeriodChange={onPeriodChange}
+        onFocus={(field) => (activeFieldRef.current = field)}
+      />
 
       <div className="answer-card__toolbar" >
         <ShortcutButtons onInsert={insertShortcut} />

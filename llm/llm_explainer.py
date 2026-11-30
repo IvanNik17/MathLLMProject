@@ -50,7 +50,7 @@ Missing solutions:
 
 Evaluated wrong/extra points:
 {plan.extra_points}
-
+{self._period_facts(plan)}
 STRICT MATHEMATICAL RULES:
 - NEVER calculate, recalculate, estimate, or independently verify any mathematical value.
 - NEVER change, round, simplify, or replace a supplied x-value or y-value.
@@ -84,6 +84,10 @@ ADAPT TO THE DATA:
 - If solutions are missing, identify the missing solutions using the supplied data.
 - If there is no evidence to support a particular conclusion, do not make that claim.
 - Use the explanation type to guide the focus of the feedback, but never let it override the supplied mathematical facts.
+- If a period is supplied, the function is periodic: the solutions listed are the ones in a single period, and they repeat every period.
+- If the explanation type is correct_period, the student found the solutions and the period; tell them they are correct.
+- If the explanation type is missing_period, the student's solutions are right but they did not say the function is periodic or give its period.
+- If the explanation type is wrong_period, the student's solutions are right but their period is not the supplied period.
 
 STYLE RULES:
 - Speak directly to the student using "you" and "your."
@@ -117,6 +121,25 @@ FINAL PRIORITY: Preserve the supplied mathematical facts exactly. Your role is t
         print("Missing roots:", plan.missing_roots())
         print("Extra points:", plan.extra_points)
         return response.choices[0].message.content.strip()
+
+    @staticmethod
+    def _period_facts(plan):
+        """The period lines of the prompt, or nothing for a function that isn't periodic."""
+        info = plan.additional_info or {}
+        if "period" not in info:
+            return ""
+
+        student_period = info.get("student_period")
+        if student_period in (None, ""):
+            student_period = "(none given)"
+
+        return f"""
+Period of the function:
+{info["period"]}
+
+Student's period:
+{student_period}
+"""
 
     def generate_hint(self, problem, student_answer):
         prompt = f"""

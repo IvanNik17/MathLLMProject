@@ -5,10 +5,12 @@ import './AttemptSummary.css';
 type AttemptSummaryProps = {
   problem: Problem;
   answers: string[];
+  /** The period the student gave, or null if they said the function isn't periodic */
+  period: string | null;
   layout: 'row' | 'column';
 };
 
-export default function AttemptSummary({ problem, answers, layout }: AttemptSummaryProps) {
+export default function AttemptSummary({ problem, answers, period, layout }: AttemptSummaryProps) {
   // No answers means the student said the equation has no real solutions
   const answerLatex =
     answers.length === 0
@@ -25,6 +27,12 @@ export default function AttemptSummary({ problem, answers, layout }: AttemptSumm
         <span className="attempt-summary__label">Your answer</span>
         <MathDisplay latex={answerLatex} className="attempt-summary__math" />
       </div>
+      {period !== null && (
+        <div className="attempt-summary__item">
+          <span className="attempt-summary__label">Your period</span>
+          <MathDisplay latex={period} className="attempt-summary__math" />
+        </div>
+      )}
     </div>
   );
 }
