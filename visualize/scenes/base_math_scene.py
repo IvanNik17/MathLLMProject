@@ -4,6 +4,7 @@ from math_helper.expression_evaluator import ExpressionEvaluator
 
 from visualize.manim_utils import create_root_marker
 from visualize.manim_utils import create_period_brace
+from visualize.manim_utils import create_brace_label
 
 from visualize.manim_utils import (
     create_dynamic_axes,
@@ -65,11 +66,14 @@ class BaseMathScene(Scene):
 
         #Calculculate next period if relevant
         next_period = []
-        if plan.additional_info is not None and "period" in plan.additional_info.keys():
-            next_period.append(plan.correct_roots()[0] + plan.additional_info["period"])
-        
-        if plan.additional_info is not None and "student_period" in plan.additional_info.keys():
-                    next_period.append(plan.correct_roots()[0] + plan.additional_info["student_period"])
+        info = plan.additional_info or {}
+        # Both need a root to start the period from. student_period is "" when the student gave no period
+        if plan.correct_roots():
+            if info.get("period") not in (None, ""):
+                next_period.append(plan.correct_roots()[0] + info["period"])
+
+            if info.get("student_period") not in (None, ""):
+                next_period.append(plan.correct_roots()[0] + info["student_period"])
 
         #Create axes
         axes = create_dynamic_axes(
@@ -181,13 +185,14 @@ class BaseMathScene(Scene):
 
         #Change text of brace if override is provided
         if tex_overide is not None:
-            brace_text = brace.get_tex(tex_overide)
+            brace_text = create_brace_label(brace, tex_overide)
 
         #Transform old brace into new, if provided
         if _brace is not None and _brace_text is not None:
             anims = [Transform(_brace, brace),
                 Transform(_brace_text, brace_text)]
-            self.play(anims)
+            # play() takes the animations one by one, not as a list
+            self.play(*anims)
         else:
             self.play(
                 GrowFromCenter(brace),
@@ -230,13 +235,14 @@ class BaseMathScene(Scene):
 
         #Change text of brace if override is provided
         if tex_overide is not None:
-            brace_text = brace.get_tex(tex_overide)
+            brace_text = create_brace_label(brace, tex_overide)
 
         #Transform old brace into new, if provided
         if _brace is not None and _brace_text is not None:
             anims = [Transform(_brace, brace),
                 Transform(_brace_text, brace_text)]
-            self.play(anims)
+            # play() takes the animations one by one, not as a list
+            self.play(*anims)
         else:
             self.play(
                 GrowFromCenter(brace),

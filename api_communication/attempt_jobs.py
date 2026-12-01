@@ -15,8 +15,14 @@ log = logging.getLogger(__name__)
 # The stages a student sees, in order. "done" and "failed" end a job.
 STAGES = ["checking_math", "writing_feedback", "animating"]
 
-# Verdicts for a fully correct answer. Their video is the same for every student, so it is made once per problem and reused.
+# Verdicts for fully correct roots. When the period is right too (or rightly left out), the video and feedback are the same for every student, so they are made once per problem and reused.
 CORRECT_VERDICTS = ("correct", "correct_no_roots", "correct_period")
+PERIOD_OK = ("correct", "not_needed")
+
+
+def period_status_of(plan):
+    """The parser's verdict on the period (see math_problem_parser.period_status)."""
+    return (plan.additional_info or {}).get("period_status", "not_needed")
 
 
 @dataclass
@@ -123,7 +129,9 @@ class AttemptRunner:
         job.stage = "checking_math"
         plan = await asyncio.to_thread(self._check_math, job)
 
-        if plan.explanation_type in CORRECT_VERDICTS:
+        # A period given for a function that isn't periodic still gets the "correct roots" video (there is no scene for it yet),
+        # but not the stored correct-answer feedback text: the language model is asked for text that mentions the period.
+        if plan.explanation_type in CORRECT_VERDICTS and period_status_of(plan) in PERIOD_OK:
             await self._correct_answer(job, plan)
             return
 
@@ -140,8 +148,8 @@ class AttemptRunner:
             return MathProblemParser.parse_periodic_equation(
                 job.problem.expression, job.student_roots, job.student_period
             )
-        # Not periodic. If the student gave a period anyway, it isn't marked: there is no verdict or scene for "this function isn't periodic" yet.
-        return MathProblemParser.parse(job.problem.expression, job.student_roots)
+        # Not periodic. A period given anyway shows up as period_status "not_periodic".
+        return MathProblemParser.parse(job.problem.expression, job.student_roots, job.student_period)
 
     async def _correct_answer(self, job, plan):
         stored = self.store.find_correct(job.problem)
@@ -224,7 +232,10 @@ class AttemptRunner:
             "student_roots": job.student_roots,
             # The period as the student typed it, or None if they said the function isn't periodic
             "period": job.period_latex,
+            # How the roots were judged
             "verdict": plan.explanation_type,
+            # How the period was judged, separately: correct / wrong / missing / not_needed / not_periodic
+            "period_status": period_status_of(plan),
             "explanation_text": text,
             # None if the animation couldn't be made
             "video_url": video_url,

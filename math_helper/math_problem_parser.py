@@ -34,11 +34,57 @@ def roots_match(
 
         return True
 
+# How far a student's period may be from the real one and still count, the same as for roots
+PERIOD_TOLERANCE = 0.01
+
+
+def periods_match(student_period, correct_period):
+    """student_period is SymPy text (e.g. "2*pi" or "6.2832"), correct_period a SymPy number."""
+    student_value = float(sp.N(sp.sympify(student_period)))
+    return abs(student_value - float(correct_period)) < PERIOD_TOLERANCE
+
+
+def period_status(correct_period, student_period):
+    """How the student did on the period, separately from the roots. One of:
+      "correct"      - periodic, and the student's period is right
+      "wrong"        - periodic, but the student's period isn't right
+      "missing"      - periodic, but the student gave no period
+      "not_needed"   - not periodic, and the student (rightly) gave no period
+      "not_periodic" - not periodic, but the student gave a period anyway
+    """
+    gave_period = student_period not in (None, "")
+    if correct_period is None or correct_period == 0:
+        return "not_periodic" if gave_period else "not_needed"
+    if not gave_period:
+        return "missing"
+    return "correct" if periods_match(student_period, correct_period) else "wrong"
+
+
+def _with_period_status(plan, status, correct_period=None):
+    """Adds the period result to the plan's additional_info, so it is there whatever the root verdict is."""
+    info = dict(plan.additional_info or {})
+    info["period_status"] = status
+    if correct_period is not None:
+        info.setdefault("period", round(correct_period, 3))
+    plan.additional_info = info
+    return plan
+
+
 class MathProblemParser:
 
 
     @staticmethod
     def parse(
+        expression,
+        student_roots,
+        student_period=None
+    ):
+        """Checks the roots of an equation that isn't periodic. student_period is only there so a period given anyway can be reported (period_status "not_periodic")."""
+        plan = MathProblemParser._parse_roots(expression, student_roots)
+        return _with_period_status(plan, period_status(None, student_period))
+
+    @staticmethod
+    def _parse_roots(
         expression,
         student_roots
     ):
@@ -262,7 +308,15 @@ class MathProblemParser:
         correct_roots, correct_period = MathEngine.solve_periodic_equation(expression)
 
         if correct_period is None or correct_period == 0:
-            return MathProblemParser.parse(expression=expression, student_roots=student_roots)
+            return MathProblemParser.parse(expression, student_roots, student_period)
+
+        plan = MathProblemParser._parse_periodic_roots(
+            expression, student_roots, student_period, correct_roots, correct_period
+        )
+        return _with_period_status(plan, period_status(correct_period, student_period), correct_period)
+
+    @staticmethod
+    def _parse_periodic_roots(expression, student_roots, student_period, correct_roots, correct_period):
 
         #Wrong roots and points
         wrong_roots = [
@@ -343,7 +397,7 @@ class MathProblemParser:
             )
         
         # Correct answer
-        if roots_match(student_roots, correct_roots) and MathEngine.expression_match(student_period, correct_period):
+        if roots_match(student_roots, correct_roots) and periods_match(student_period, correct_period):
             return ExplanationPlan(
                 explanation_type="correct_period",
                 expression=expression,
@@ -363,7 +417,7 @@ class MathProblemParser:
             )
 
         # Wrong period (and correct roots)
-        if roots_match(student_roots, correct_roots) and not MathEngine.expression_match(student_period, correct_period):
+        if roots_match(student_roots, correct_roots) and not periods_match(student_period, correct_period):
                     return ExplanationPlan(
                         explanation_type="wrong_period",
                         expression=expression,

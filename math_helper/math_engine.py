@@ -31,6 +31,7 @@ class MathEngine:
         )
 
     # Solves periodic functions and returns their periodicity so all possible solutions can be generated
+    # The roots returned are the ones from 0 up to (not including) one period, which is what students are asked to enter.
     @staticmethod
     def solve_periodic_equation(expression):
         #Prepare equation and symbols - right now this is inefficient since it is also done under "#Get roots"
@@ -42,8 +43,62 @@ class MathEngine:
 
         # Calculate period
         period = periodicity(equation, x)
+        if period is None or period == 0:
+            return roots, period
 
-        return roots, period
+        period = MathEngine.shortest_period(equation, x, period)
+
+        # sp.solve can give roots outside the first period (tan(x) = -1 gives -pi/4), so move each one into [0, period)
+        return MathEngine.roots_in_first_period(roots, float(period)), period
+
+    @staticmethod
+    def shortest_period(equation, x, period):
+        """SymPy's periodicity gives a period, but not always the shortest one: for sin(x)**2 and cos(x)**2 it says 2*pi, though they repeat every pi.
+        So check whether a whole fraction of it (period/2, period/3, ...) is also a period, and keep shortening while one is."""
+        shortened = True
+        while shortened:
+            shortened = False
+            for parts in range(2, 7):
+                candidate = period / parts
+                if MathEngine._is_period(equation, x, candidate):
+                    period = candidate
+                    shortened = True
+                    break
+        return period
+
+    @staticmethod
+    def _is_period(equation, x, candidate):
+        """True if equation(x + candidate) == equation(x) for every x."""
+        difference = equation.subs(x, x + candidate) - equation
+
+        # Quick numeric check first: most candidates fail at one of these points, which saves a slow simplify
+        for point in (0.37, 1.13, 2.71, -0.59):
+            try:
+                value = complex(difference.subs(x, point).evalf())
+            except (TypeError, ValueError):
+                return False
+            if abs(value) > 1e-9:
+                return False
+
+        try:
+            return sp.simplify(difference) == 0
+        except Exception:
+            return False
+
+    @staticmethod
+    def roots_in_first_period(roots, period):
+        """Each root moved into [0, period) by adding or subtracting whole periods, without duplicates, sorted."""
+        moved = []
+        for root in roots:
+            root = root % period
+            # Floating point can leave a root a hair below the period, which is really 0
+            if abs(root - period) < 1e-5:
+                root = 0.0
+            root = round(root, 6)
+            # Two roots one period apart land on the same spot, give or take rounding (1.047197 and 1.047198)
+            if not any(abs(root - other) < 1e-5 for other in moved):
+                moved.append(root)
+        return sorted(moved)
 
     @staticmethod
     def convert_expression(expression):

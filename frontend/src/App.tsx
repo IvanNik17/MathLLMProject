@@ -10,7 +10,7 @@ import AnswerPage from './pages/AnswerPage';
 import CheckingPage from './pages/CheckingPage';
 import FeedbackPage from './pages/FeedbackPage';
 import NewProblemPage from './pages/NewProblemPage';
-import { isCorrectVerdict } from './components/feedback/verdicts';
+import { isCorrectAnswer } from './components/feedback/verdicts';
 import { createCustomProblem, loadCustomProblems, saveCustomProblems } from './storage/customProblems';
 import './App.css';
 
@@ -85,7 +85,12 @@ export default function App() {
       setResult(attemptResult);
       setPhase('feedback');
       // Remember correctly solved problems, for the ticks in the problem list.
-      if (isCorrectVerdict(attemptResult.verdict) && !solvedProblemIds.includes(problem.id)) {
+      const isCorrect = isCorrectAnswer(
+        attemptResult.verdict,
+        attemptResult.student_roots.length === 0,
+        attemptResult.period_status,
+      );
+      if (isCorrect && !solvedProblemIds.includes(problem.id)) {
         setSolvedProblemIds([...solvedProblemIds, problem.id]);
       }
     } catch (error) {

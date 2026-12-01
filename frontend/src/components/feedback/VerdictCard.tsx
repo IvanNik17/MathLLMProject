@@ -5,6 +5,8 @@ type VerdictCardProps = {
   verdict: string;
   /** True when the student submitted no solutions, i.e. answered "no real solutions" */
   answeredNoRoots: boolean;
+  /** How the period part of the answer went (see PeriodStatus) */
+  periodStatus: string;
   explanation: string;
   onTryAgain: () => void;
   onNextProblem: () => void;
@@ -13,8 +15,15 @@ type VerdictCardProps = {
 const TONE_ICONS = { correct: '✓', partial: '–', incorrect: '✕' };
 
 /** The card beside the video; verdict, written feedback, retry/next buttons */
-export default function VerdictCard({ verdict, answeredNoRoots, explanation, onTryAgain, onNextProblem }: VerdictCardProps) {
-  const display = getVerdictDisplay(verdict, answeredNoRoots);
+export default function VerdictCard({
+  verdict,
+  answeredNoRoots,
+  periodStatus,
+  explanation,
+  onTryAgain,
+  onNextProblem,
+}: VerdictCardProps) {
+  const display = getVerdictDisplay(verdict, answeredNoRoots, periodStatus);
 
   return (
     <section className={`verdict-card verdict-card--${display.tone}`}>
@@ -25,6 +34,13 @@ export default function VerdictCard({ verdict, answeredNoRoots, explanation, onT
         <div>
           <h2 className="verdict-card__title">{display.title}</h2>
           <p className="verdict-card__subtitle">{display.subtitle}</p>
+          {display.periodNote && (
+            <p
+              className={`verdict-card__period ${display.periodNote.isRight ? 'is-right' : 'is-wrong'}`}
+            >
+              {display.periodNote.text}
+            </p>
+          )}
         </div>
       </header>
 

@@ -31,6 +31,16 @@ export type Verdict =
   | 'missing_period'
   | 'wrong_period';
 
+/**
+ * How the period part of an answer went, judged separately from the solutions:
+ * - correct:      periodic, and the period is right
+ * - wrong:        periodic, but the period isn't right
+ * - missing:      periodic, but no period was given
+ * - not_needed:   not periodic, and no period was given (nothing to show)
+ * - not_periodic: not periodic, but a period was given anyway
+ */
+export type PeriodStatus = 'correct' | 'wrong' | 'missing' | 'not_needed' | 'not_periodic';
+
 /** The steps the backend works through for each attempt, in order. */
 export type AttemptStage = 'checking_math' | 'writing_feedback' | 'animating';
 
@@ -55,7 +65,10 @@ export type AttemptResult = {
   student_roots: number[];
   /** The period the student typed (LaTeX), or null if they said the function isn't periodic */
   period: string | null;
+  /** How the solutions were judged */
   verdict: Verdict;
+  /** How the period was judged */
+  period_status: PeriodStatus;
   explanation_text: string;
   /** null if the animation couldn't be made (written feedback still arrives) */
   video_url: string | null;

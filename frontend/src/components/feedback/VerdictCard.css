@@ -39,6 +39,20 @@
   font-size: 20px;
 }
 
+/* Second line under the subtitle: how the period went */
+.verdict-card__period {
+  margin: 6px 0 0;
+  font-size: 18px;
+}
+
+.verdict-card__period.is-right {
+  color: var(--color-correct);
+}
+
+.verdict-card__period.is-wrong {
+  color: var(--color-partial);
+}
+
 .verdict-card__feedback {
   padding: 0 4px;
 }

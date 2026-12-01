@@ -102,7 +102,7 @@ class MissingPeriodicAnswerScene(BaseMathScene):
         )
         self.wait(2)
         
-        brace, brace_text = self.show_correct_period(axes, tex_overide="x_0 + n * P = 0")
+        brace, brace_text = self.show_correct_period(axes, tex_overide="x₀ + n · P = 0")
         
 
 

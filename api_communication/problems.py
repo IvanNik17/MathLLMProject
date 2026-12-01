@@ -117,6 +117,9 @@ def check_equation(latex):
     # MathEngine quietly returns only some of the solutions for a few kinds of equation, and answers would then be marked wrongly. So the solutions are worked out a second way, and the two must agree.
     # For a periodic equation, "every solution" means every solution from 0 up to one period, which is what students are asked to enter.
     all_solutions, period = _all_real_solutions(expression_text)
+    if period is not None:
+        # The solutions a periodic answer is checked against: moved into the first period
+        solutions, _ = MathEngine.solve_periodic_equation(expression_text)
     if not _same_numbers(solutions, all_solutions):
         raise ProblemError("The math engine can't find every solution of this equation yet.")
 

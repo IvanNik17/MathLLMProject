@@ -44,6 +44,7 @@ export default function FeedbackPage({ problem, answers, period, result, onTryAg
         <VerdictCard
           verdict={result.verdict}
           answeredNoRoots={result.student_roots.length === 0}
+          periodStatus={result.period_status}
           explanation={result.explanation_text}
           onTryAgain={onTryAgain}
           onNextProblem={onNextProblem}

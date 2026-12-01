@@ -84,10 +84,14 @@ ADAPT TO THE DATA:
 - If solutions are missing, identify the missing solutions using the supplied data.
 - If there is no evidence to support a particular conclusion, do not make that claim.
 - Use the explanation type to guide the focus of the feedback, but never let it override the supplied mathematical facts.
-- If a period is supplied, the function is periodic: the solutions listed are the ones in a single period, and they repeat every period.
-- If the explanation type is correct_period, the student found the solutions and the period; tell them they are correct.
-- If the explanation type is missing_period, the student's solutions are right but they did not say the function is periodic or give its period.
-- If the explanation type is wrong_period, the student's solutions are right but their period is not the supplied period.
+- If a period of the function is supplied, the function is periodic: the solutions listed are the ones from 0 up to one period, and they repeat every period.
+- The period result is judged separately from the solutions, and your feedback must cover both:
+  - correct: the student's period is right.
+  - wrong: the function is periodic, but the student's period is not the supplied period.
+  - missing: the function is periodic, but the student did not say so or give a period.
+  - not_periodic: the function is NOT periodic, but the student said it is and gave a period. Tell them it isn't periodic, even if their solutions are correct.
+  - not_needed: the function is not periodic and the student rightly gave no period. Don't mention periods at all.
+- Only call the whole answer correct if the solutions are correct and the period result is correct or not_needed.
 
 STYLE RULES:
 - Speak directly to the student using "you" and "your."
@@ -126,20 +130,25 @@ FINAL PRIORITY: Preserve the supplied mathematical facts exactly. Your role is t
     def _period_facts(plan):
         """The period lines of the prompt, or nothing for a function that isn't periodic."""
         info = plan.additional_info or {}
-        if "period" not in info:
+        status = info.get("period_status", "not_needed")
+        if status == "not_needed":
             return ""
 
-        student_period = info.get("student_period")
-        if student_period in (None, ""):
-            student_period = "(none given)"
-
-        return f"""
+        facts = f"""
+Period result:
+{status}
+"""
+        if "period" in info:
+            facts += f"""
 Period of the function:
 {info["period"]}
-
-Student's period:
-{student_period}
 """
+        if info.get("student_period") not in (None, ""):
+            facts += f"""
+Student's period:
+{info["student_period"]}
+"""
+        return facts
 
     def generate_hint(self, problem, student_answer):
         prompt = f"""

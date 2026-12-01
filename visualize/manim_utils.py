@@ -301,8 +301,18 @@ def create_period_brace(axes, start_x, period):
     
     # Create brace
     brace = Brace(line)
-    brace_text = brace.get_text(f"Period n * {period}")
+    brace_text = create_brace_label(brace, f"Period n * {period}")
 
     return brace, brace_text
+
+
+def create_brace_label(brace, text):
+    """A label at the tip of a brace.
+
+    Uses Text, like every other label in the scenes. Brace.get_text / get_tex would use Tex, which needs a LaTeX installation (latex.exe) that isn't on the dev machines or the Spark, and the render crashes without it.
+    """
+    label = Text(text).scale(0.5)
+    brace.put_at_tip(label)
+    return label
 def format_number(value):
     return f"{value:.3f}".rstrip("0").rstrip(".")

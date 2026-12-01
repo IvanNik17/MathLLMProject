@@ -32,6 +32,8 @@ def test_usable_equations(latex, expression):
     (r"\tan(x) = 1", "tan(x) - 1"),
     (r"\sin(x) = \frac{1}{2}", "sin(x) - 1/2"),
     (r"\sin(2x) = 0", "sin(2*x)"),
+    (r"\tan(x) = -1", "tan(x) + 1"),          # sp.solve gives -pi/4, which is moved into the first period
+    (r"\cos(x)^2 = \frac{1}{4}", "cos(x)**2 - 1/4"),  # repeats every pi, not 2*pi
 ])
 def test_periodic_equations(latex, expression):
     _, checked_expression, periodic = check_equation(latex)
@@ -52,9 +54,8 @@ def test_periodic_equations(latex, expression):
     # Infinitely many solutions
     (r"x\sin(x) = 0", "fixed period"),
     (r"(x-1)^2 = x^2 - 2x + 1", "whole range"),
-    # Periodic, but the engine's solutions aren't the ones from 0 up to one period
+    # Periodic, but sp.solve misses one of the solutions in a period
     (r"\sin(x) + \cos(x) = 0", "every solution"),
-    (r"\tan(x) = -1", "every solution"),
     # The engine's answer would be wrong or incomplete
     (r"\sqrt[3]{x} = -2", "every solution"),
     (r"x^x = 2", "can't be sure"),
