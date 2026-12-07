@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { Problem } from '../api/types';
-import AppHeader from '../components/layout/AppHeader';
 import MathDisplay from '../components/math/MathDisplay';
 import AnswerInput from '../components/answer/AnswerInput';
 import { createAnswer, type AnswerEntry } from '../components/answer/answerEntry';
@@ -44,64 +43,71 @@ const [isHelpOpen, setIsHelpOpen] = useState(false);
     period === null ? '' : periodMissing ? '; periodic, period not entered yet' : `; period = ${period}`;
   return (
     <div className="answer-page">
+        <div className="answer-page__layout">
+           <aside className="answer-page__sidebar" >
+               <section id="current-problem">
+                <p className="answer-page__instruction" >
+                  {problem.title} · Solve for {problem.variable}
+                </p>
+                <MathDisplay latex={problem.equationLatex} className="answer-page__equation" />
+                </section>
 
-      <section id="current-problem">
-        <p className="answer-page__instruction" >
-          {problem.title} · Solve for {problem.variable}
-        </p>
-        <MathDisplay latex={problem.equationLatex} className="answer-page__equation" />
-      </section>
+               <section className="answer-page__hint-section">
 
-      <AnswerInput
-        variable={problem.variable}
-        answers={answers}
-        onAnswersChange={setAnswers}
-        period={period}
-        onPeriodChange={setPeriod}
-      />
+                  <h3>Hint:</h3>
 
-      <div className="answer-page__actions">
-        {hasEmptyBoxes && <p className="answer-page__hint">Fill in the empty boxes first</p>}
-        {onlyBlankRows && (
-          <p className="answer-page__hint">
-            Type a solution, or remove the row if there are no solutions
-          </p>
-        )}
-        {periodMissing && !hasEmptyBoxes && (
-          <p className="answer-page__hint">
-            Type the period, or untick "Is the function periodic?"
-          </p>
-        )}
-        {errorMessage && <p className="answer-page__error">{errorMessage}</p>}
+                  {isHelpOpen && (
+                    <HelpChat
+                      problem={`${problem.title}: ${problem.equationLatex}`}
+                      studentAnswer={solutionsText + periodText}
+                      onClose={() => setIsHelpOpen(false)}
+                    />
+                  )}
 
-          <button
-  type="button"
-  className="answer-page__help"
-  onClick={() => setIsHelpOpen((open) => !open)}
-  aria-expanded={isHelpOpen}
->
-  <span>💡</span> Help
-</button>
-        <button
-            id="check-answer"
-          type="button"
-          className="button button--primary answer-page__check"
-          disabled={!canCheck}
-          onClick={() => onSubmit(filledAnswers, period)}
-        >
-          Check answer
-        </button>
+                  <button
+                    type="button"
+                    className="answer-page__generate-hint"
+                    onClick={() => setIsHelpOpen(true)}
+                  >
+                    Generate Hint
+                  </button>
 
-      </div>
- {isHelpOpen && (
-  <HelpChat
-    problem={`${problem.title}: ${problem.equationLatex}`}
-    studentAnswer={solutionsText + periodText}
-    onClose={() => setIsHelpOpen(false)}
-  />
-)}
+                </section>
+
+           </aside>
+            <main className="answer-page__main">
+
+              <AnswerInput
+                variable={problem.variable}
+                answers={answers}
+                onAnswersChange={setAnswers}
+                period={period}
+                onPeriodChange={setPeriod}
+              />
+                <div className="answer-page__actions">
+                    {hasEmptyBoxes && <p className="answer-page__hint">Fill in the empty boxes first</p>}
+                    {onlyBlankRows && (
+                    <p className="answer-page__hint">
+                    Type a solution, or remove the row if there are no solutions
+                     </p>
+                    )}
+                    {periodMissing && !hasEmptyBoxes && (
+                      <p className="answer-page__hint">
+                        Type the period, or untick "Is the function periodic?"
+                      </p>
+                    )}
+                    {errorMessage && <p className="answer-page__error">{errorMessage}</p>}
+                    <button
+                        id="check-answer"
+                      type="button"
+                      className="button button--primary answer-page__check"
+                      disabled={!canCheck}
+                      onClick={() => onSubmit(filledAnswers, period)}>
+                      Check answer
+                    </button>
+                </div>
+            </main>
+        </div>
     </div>
-
   );
-
 }

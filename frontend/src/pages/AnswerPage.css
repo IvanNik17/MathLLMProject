@@ -3,6 +3,60 @@
   flex-direction: column;
   gap: 40px;
 }
+.answer-page__layout {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.answer-page__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  min-height: 296px;
+}
+#current-problem {
+  padding: 12px 8px 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+.answer-page__main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.answer-page__hint-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 8px;
+  flex: 1;
+}
+.answer-page__hint-section h3 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--color-text);
+}
+
+.answer-page__generate-hint {
+  padding: 14px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: 16px;
+  transition: background 0.2s ease;
+}
+
+.answer-page__generate-hint:hover {
+  background: var(--color-border);
+}
 
 /* --- The equation --- */
 
@@ -42,18 +96,4 @@
   height: 78px;
   padding: 0 36px;
 }
-.answer-page__help {
-  height: 78px;
-  padding: 0 36px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--color-text);
-  cursor: pointer;
-  font-size: 16px;
-  transition: background 0.2s ease;
-}
 
-.answer-page__help:hover {
-  background: var(--color-surface);
-}

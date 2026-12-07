@@ -6,7 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="d7d8b666-ccf5-4350-8608-be04719b292d" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/content/problems.json" beforeDir="false" afterPath="$PROJECT_DIR$/content/problems.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/pages/AnswerPage.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/pages/AnswerPage.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/pages/AnswerPage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/pages/AnswerPage.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -14,7 +15,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="10987" />
+    <option name="cachedIndexableFilesCount" value="10984" />
   </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
@@ -34,61 +35,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.1309791968633758" />
-      <entry key="MS500" value="3.1898168468764134" />
-      <entry key="S2" value="7.406414627322023" />
-      <entry key="S5" value="10.02317876576927" />
-      <entry key="S10" value="12.07647045242918" />
-      <entry key="S30" value="15.15256487149025" />
-      <entry key="S60" value="16.41456293251988" />
-      <entry key="M2" value="17.1616818275194" />
-      <entry key="M5" value="17.91916842398841" />
-      <entry key="M10" value="21.772848735270973" />
-      <entry key="M15" value="29.738037464353656" />
-      <entry key="M30" value="74.24462703973506" />
-      <entry key="H1" value="218.62054857833465" />
-      <entry key="H2" value="545.3048774312093" />
-      <entry key="H4" value="1042.5589428346138" />
-      <entry key="D1" value="2067.679132382238" />
-      <entry key="W1" value="2360.294335278531" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0000000000000009" />
+      <entry key="S5" value="1.0000010662914982" />
+      <entry key="S10" value="1.0015794120292425" />
+      <entry key="S30" value="1.4512772198690995" />
+      <entry key="S60" value="3.532442399317503" />
+      <entry key="M2" value="8.209004885778604" />
+      <entry key="M5" value="18.556744929639123" />
+      <entry key="M10" value="29.61727119605" />
+      <entry key="M15" value="38.89790754459554" />
+      <entry key="M30" value="74.68461296598561" />
+      <entry key="H1" value="195.86657674889494" />
+      <entry key="H2" value="501.8352883957348" />
+      <entry key="H4" value="1000.5510701083235" />
+      <entry key="D1" value="2084.4027733985763" />
+      <entry key="W1" value="2402.330759813747" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="0.0" />
-      <entry key="S2" value="1.6524282523569327E-255" />
-      <entry key="S5" value="1.894697912875086E-102" />
-      <entry key="S10" value="2.1843833354034455E-51" />
-      <entry key="S30" value="2.6450795611614037E-17" />
-      <entry key="S60" value="9.490543640313548E-9" />
-      <entry key="M2" value="1.9901160601536394E-4" />
-      <entry key="M5" value="0.0863393201620523" />
-      <entry key="M10" value="0.6949526592527713" />
-      <entry key="M15" value="1.4663682900446917" />
-      <entry key="M30" value="4.128965461939743" />
-      <entry key="H1" value="11.642293127567278" />
-      <entry key="H2" value="27.40688121556397" />
-      <entry key="H4" value="48.16522145830096" />
-      <entry key="D1" value="85.29763805033376" />
-      <entry key="W1" value="95.20331317972925" />
+      <entry key="MS500" value="1.3916762159463142E-72" />
+      <entry key="S2" value="1.115440620762741E-18" />
+      <entry key="S5" value="8.079842327905285E-8" />
+      <entry key="S10" value="3.938451123739837E-4" />
+      <entry key="S30" value="0.14030556392975294" />
+      <entry key="S60" value="0.6830884855101873" />
+      <entry key="M2" value="1.618636798803091" />
+      <entry key="M5" value="2.9627602106311124" />
+      <entry key="M10" value="3.8586915262237973" />
+      <entry key="M15" value="4.484089751066601" />
+      <entry key="M30" value="6.573812975343612" />
+      <entry key="H1" value="12.948528383553523" />
+      <entry key="H2" value="27.86684448934733" />
+      <entry key="H4" value="49.05224407667719" />
+      <entry key="D1" value="89.04750975886793" />
+      <entry key="W1" value="100.00291518294806" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.3491685549861915" />
-      <entry key="MS500" value="2.8324031003793726" />
-      <entry key="S2" value="7.058862083498269" />
-      <entry key="S5" value="9.796017674923338" />
-      <entry key="S10" value="11.935693407389113" />
-      <entry key="S30" value="15.09416732373438" />
-      <entry key="S60" value="16.383074579336956" />
-      <entry key="M2" value="17.145455042609555" />
-      <entry key="M5" value="17.99834566258889" />
-      <entry key="M10" value="22.46262256173233" />
-      <entry key="M15" value="31.199329594789567" />
-      <entry key="M30" value="78.3672330150089" />
-      <entry key="H1" value="230.2529868432208" />
-      <entry key="H2" value="572.6988809892698" />
-      <entry key="H4" value="1090.7118911544228" />
-      <entry key="D1" value="2152.972803935779" />
-      <entry key="W1" value="2455.497004771992" />
+      <entry key="MS100" value="0.9075191553171609" />
+      <entry key="MS500" value="0.9807790039885513" />
+      <entry key="S2" value="0.9951597218200837" />
+      <entry key="S5" value="0.9980621867091406" />
+      <entry key="S10" value="1.0008999949276012" />
+      <entry key="S30" value="1.571096519005298" />
+      <entry key="S60" value="4.154639047060488" />
+      <entry key="M2" value="9.741275839199506" />
+      <entry key="M5" value="21.43946225842915" />
+      <entry key="M10" value="33.41769937015035" />
+      <entry key="M15" value="43.336745912467634" />
+      <entry key="M30" value="81.22988144680751" />
+      <entry key="H1" value="208.79448693636343" />
+      <entry key="H2" value="529.6842222198592" />
+      <entry key="H4" value="1049.5884500157847" />
+      <entry key="D1" value="2173.4457606161154" />
+      <entry key="W1" value="2502.3329447414176" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -114,7 +115,7 @@
     &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
     &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
     &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;deploy&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;frontend&quot;,
     &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;C:/Users/Alexander/Desktop/MathLLMProject/frontend/src/components/layout&quot;,
     &quot;list.type.of.created.stylesheet&quot;: &quot;CSS&quot;,
@@ -224,6 +225,8 @@
       <workItem from="1794851735662" duration="3741000" />
       <workItem from="1794923763164" duration="1384000" />
       <workItem from="1795438770617" duration="986000" />
+      <workItem from="1796306786930" duration="4139000" />
+      <workItem from="1796562945124" duration="279000" />
     </task>
     <servers />
   </component>
