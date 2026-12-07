@@ -25,6 +25,11 @@ export default function VerdictCard({
 }: VerdictCardProps) {
   const display = getVerdictDisplay(verdict, answeredNoRoots, periodStatus);
 
+  // Highlight the step that makes sense next: move on when it's right, otherwise have another go
+  const isCorrect = display.tone === 'correct';
+  const tryAgainStyle = isCorrect ? 'button--secondary' : 'button--primary';
+  const nextProblemStyle = isCorrect ? 'button--primary' : 'button--secondary';
+
   return (
     <section className={`verdict-card verdict-card--${display.tone}`}>
       <header className="verdict-card__header">
@@ -50,10 +55,10 @@ export default function VerdictCard({
       </div>
 
       <div className="verdict-card__actions">
-        <button type="button" className="button button--secondary" onClick={onTryAgain}>
+        <button type="button" className={`button ${tryAgainStyle}`} onClick={onTryAgain}>
           Try again
         </button>
-        <button type="button" className="button button--primary" onClick={onNextProblem}>
+        <button type="button" className={`button ${nextProblemStyle}`} onClick={onNextProblem}>
           Next problem
         </button>
       </div>

@@ -92,8 +92,7 @@ export default function NewProblemPage({ onAdd, onCancel }: NewProblemPageProps)
         </div>
 
         <p className="new-problem-card__hint">
-          For example <MathDisplay latex="x^2 - 5x + 6 = 0" />. Equations whose solutions repeat
-          forever, like <MathDisplay latex="\sin(x) = 0" />, can't be used yet.
+          For example <MathDisplay latex="x^2 - 5x + 6 = 0" />.
         </p>
       </div>
 

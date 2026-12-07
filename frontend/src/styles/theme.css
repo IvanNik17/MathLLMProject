@@ -47,6 +47,10 @@
   --radius-medium: 12px;
   --radius-large: 16px;
 
+  /* Panels (the sidebar and the answer card share these, so their contents line up the same way) */
+  --panel-padding: 28px; /* space between a panel's edge and its contents */
+  --panel-divider-inset: 12px; /* how far divider lines stop short of the panel's edge */
+
   /* Fonts */
   --font-ui: 'DM Sans', system-ui, sans-serif;
 }

@@ -5,8 +5,8 @@ import MathField from '../math/MathField';
 type PeriodInputProps = {
   /**
    * The period the student typed, in LaTeX.
-   * null means the box is unticked: the student is answering that the function isn't periodic.
-   * '' means the box is ticked but nothing has been typed yet.
+   * null means the switch is off: the student is answering that the function isn't periodic.
+   * '' means the switch is on but nothing has been typed yet.
    */
   period: string | null;
   onPeriodChange: (period: string | null) => void;
@@ -14,36 +14,35 @@ type PeriodInputProps = {
   onFocus: (field: MathfieldElement) => void;
 };
 
-/** The "Is the function periodic?" tick box, and the period field it opens. */
+const PERIOD_HINT =
+  'List the solutions from 0 up to one period, then give the length of the period.';
+
+/** The "Periodic?" switch, with the small "T = [ ]" period field on the same line. */
 export default function PeriodInput({ period, onPeriodChange, onFocus }: PeriodInputProps) {
   const isPeriodic = period !== null;
 
   return (
     <div className="period-input" id="periodic">
-      {/* A button acting as a checkbox, so it can show ✓ / ✕ instead of the browser's own box */}
-      <button
-        type="button"
-        role="checkbox"
-        aria-checked={isPeriodic}
-        className={`period-input__toggle${isPeriodic ? ' is-checked' : ''}`}
-        // Unticking throws away the typed period: an unticked box always means "not periodic"
-        onClick={() => onPeriodChange(isPeriodic ? null : '')}
-      >
-        <span className="period-input__box" aria-hidden="true">
-          {isPeriodic ? '✓' : '✕'}
-        </span>
-        Is the function periodic?
-      </button>
+      <div className="period-input__line">
+        {/* A button acting as an on/off switch (role="switch" tells screen readers that) */}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={isPeriodic}
+          className={`period-input__switch${isPeriodic ? ' is-on' : ''}`}
+          title={PERIOD_HINT}
+          // Switching off throws away the typed period: off always means "not periodic"
+          onClick={() => onPeriodChange(isPeriodic ? null : '')}
+        >
+          <span className="period-input__label">Periodic?</span>
+          <span className="period-input__track" aria-hidden="true">
+            <span className="period-input__thumb" />
+          </span>
+        </button>
 
-      {isPeriodic && (
-        <>
-          <p className="period-input__hint">
-            List the solutions from 0 up to (but not including) one period, then give the length of
-            the period.
-          </p>
-
-          <div className="answer-row">
-            <MathDisplay latex="\text{Period} =" className="answer-row__label" />
+        <div className={`period-input__field${isPeriodic ? '' : ' is-disabled'}`}>
+          <MathDisplay latex="T =" className="period-input__symbol" />
+          {isPeriodic ? (
             <MathField
               value={period}
               onChange={(latex) => onPeriodChange(latex)}
@@ -51,9 +50,16 @@ export default function PeriodInput({ period, onPeriodChange, onFocus }: PeriodI
               autoFocus
               ariaLabel="Length of the period"
             />
-          </div>
-        </>
-      )}
+          ) : (
+            // Shown while the switch is off, so the field doesn't jump in when it is switched on
+            <span className="period-input__empty" aria-hidden="true">
+              –
+            </span>
+          )}
+        </div>
+      </div>
+
+      {isPeriodic && <p className="period-input__hint">{PERIOD_HINT}</p>}
     </div>
   );
 }

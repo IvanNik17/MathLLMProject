@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 32px 48px 40px;
+  padding: var(--panel-padding);
   background: var(--color-surface);
   border: 2px solid var(--color-border-strong);
   border-radius: var(--radius-medium);
@@ -103,59 +103,127 @@
   border-color: var(--color-accent-soft);
 }
 
-/* --- "Is the function periodic?" and the period field --- */
+/* --- The lower part of the card: periodicity, shortcuts and Clear, below a divider line --- */
+
+.answer-card__controls {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  /* The divider line reaches out towards the card edge, while the contents stay lined up with the rest */
+  margin: 6px calc(var(--panel-divider-inset) - var(--panel-padding)) 0;
+  padding: 24px calc(var(--panel-padding) - var(--panel-divider-inset)) 0;
+  border-top: 1px solid var(--color-border-strong);
+}
+
+/* --- "Periodic?" switch and the small "T = [ ]" field, on one line --- */
 
 .period-input {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
-.period-input__toggle {
+.period-input__line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.period-input__switch {
   display: flex;
   align-items: center;
   gap: 14px;
-  align-self: flex-start;
-  padding: 10px 18px 10px 10px;
+  padding: 4px 0;
   font-size: 20px;
+  font-weight: 500;
   color: var(--color-text-muted);
   background: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-medium);
+  border: none;
 }
 
-.period-input__toggle:hover {
+.period-input__switch:hover,
+.period-input__switch.is-on {
   color: var(--color-text);
-  border-color: var(--color-border-strong);
 }
 
-.period-input__toggle.is-checked {
-  color: var(--color-text);
-  border-color: var(--color-accent-soft);
-}
-
-/* The ✓ / ✕ box */
-.period-input__box {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  font-size: 22px;
-  color: var(--color-text-faint);
+/* The switch's track, with the round thumb that slides along it */
+.period-input__track {
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  height: 30px;
   background: var(--color-surface-sunken);
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-small);
+  border-radius: 999px;
+  transition: background 0.15s, border-color 0.15s;
 }
 
-.period-input__toggle.is-checked .period-input__box {
-  color: var(--color-on-accent);
+.period-input__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  background: var(--color-text-faint);
+  border-radius: 50%;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.period-input__switch.is-on .period-input__track {
   background: var(--color-accent);
   border-color: var(--color-accent);
 }
 
+.period-input__switch.is-on .period-input__thumb {
+  background: var(--color-on-accent);
+  transform: translateX(22px);
+}
+
+/* "T = [ ]" */
+.period-input__field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px 6px 16px;
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  transition: opacity 0.15s;
+}
+
+.period-input__field.is-disabled {
+  opacity: 0.45;
+}
+
+.period-input__symbol {
+  font-size: 26px;
+}
+
+/* A smaller math field than the solution rows use */
+.period-input__field .math-field {
+  min-width: 140px;
+  min-height: 44px;
+  padding: 4px 10px;
+  font-size: 24px;
+}
+
+/* Stand-in for the field while the switch is off, the same size as the field */
+.period-input__empty {
+  display: grid;
+  place-items: center;
+  min-width: 140px;
+  min-height: 44px;
+  font-size: 22px;
+  color: var(--color-text-faint);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+}
+
 .period-input__hint {
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
   color: var(--color-text-muted);
 }
 

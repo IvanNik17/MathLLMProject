@@ -20,7 +20,7 @@ export default function AnswerPage({ problem, initialAnswers, initialPeriod, err
   const [answers, setAnswers] = useState<AnswerEntry[]>(() =>
     initialAnswers.length > 0 ? initialAnswers.map((latex) => createAnswer(latex)) : [createAnswer()],
   );
-  // null: "not periodic" (the tick box is unticked)
+  // null: "not periodic" (the switch is off)
   const [period, setPeriod] = useState<string | null>(initialPeriod);
 const [isHelpOpen, setIsHelpOpen] = useState(false);
   // Only allow checking once no empty boxes are left (e.g. a fraction with nothing below the line).
@@ -31,7 +31,7 @@ const [isHelpOpen, setIsHelpOpen] = useState(false);
   // Rows that are all left blank are not the same thing, so they can't be checked.
   const answersNoRoots = answers.length === 0;
   const onlyBlankRows = !answersNoRoots && filledAnswers.length === 0;
-  // Ticking "periodic" means a period has to be given too
+  // Switching "periodic" on means a period has to be given too
   const periodMissing = period !== null && period.trim() === '';
   const canCheck = !hasEmptyBoxes && !onlyBlankRows && !periodMissing;
 
@@ -93,7 +93,7 @@ const [isHelpOpen, setIsHelpOpen] = useState(false);
                     )}
                     {periodMissing && !hasEmptyBoxes && (
                       <p className="answer-page__hint">
-                        Type the period, or untick "Is the function periodic?"
+                        Type the period T, or switch off "Periodic?"
                       </p>
                     )}
                     {errorMessage && <p className="answer-page__error">{errorMessage}</p>}

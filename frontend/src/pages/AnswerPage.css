@@ -2,28 +2,42 @@
   display: flex;
   flex-direction: column;
   gap: 40px;
+  /* Starts below the menu and Guide buttons in the corners, now that the panels reach out that far */
+  margin-top: 80px;
 }
 .answer-page__layout {
   display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  gap: 32px;
+  /* The sidebar keeps a sensible minimum width; the answer card gets the rest */
+  grid-template-columns: minmax(300px, 1fr) minmax(0, 2.3fr);
+  gap: 24px;
   align-items: start;
 }
 
+/* Stack the two panels on narrow screens */
+@media (max-width: 900px) {
+  .answer-page__layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Same border, corners and padding as the answer card (.answer-card) */
 .answer-page__sidebar {
   display: flex;
   flex-direction: column;
   gap: 0;
-
-  padding: 6px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
+  padding: var(--panel-padding);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-medium);
   background: var(--color-surface);
   min-height: 296px;
 }
+
 #current-problem {
-  padding: 12px 8px 20px;
-  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 20px;
+  /* The divider line reaches out towards the panel edge, like the one in the answer card */
+  margin-inline: calc(var(--panel-divider-inset) - var(--panel-padding));
+  padding-inline: calc(var(--panel-padding) - var(--panel-divider-inset));
+  border-bottom: 1px solid var(--color-border-strong);
 }
 .answer-page__main {
   display: flex;
@@ -34,7 +48,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 16px 8px;
+  padding-top: 20px;
   flex: 1;
 }
 .answer-page__hint-section h3 {

@@ -93,17 +93,20 @@ export default function AnswerInput({
         + Add a solution
       </button>
 
-      <PeriodInput
-        period={period}
-        onPeriodChange={onPeriodChange}
-        onFocus={(field) => (activeFieldRef.current = field)}
-      />
+      {/* Everything below the line: periodicity, shortcut buttons and Clear */}
+      <div className="answer-card__controls">
+        <PeriodInput
+          period={period}
+          onPeriodChange={onPeriodChange}
+          onFocus={(field) => (activeFieldRef.current = field)}
+        />
 
-      <div className="answer-card__toolbar" >
-        <ShortcutButtons onInsert={insertShortcut} />
-        <button type="button" className="answer-card__clear" onClick={clearAll}>
-          Clear
-        </button>
+        <div className="answer-card__toolbar">
+          <ShortcutButtons onInsert={insertShortcut} />
+          <button type="button" className="answer-card__clear" onClick={clearAll}>
+            Clear
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -2,7 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: 56px;
-  margin-top: 40px;
+  /* Starts below the menu and Guide buttons in the corners (same as the answer page) */
+  margin-top: 80px;
 }
 
 /* Video on the left, verdict card on the right (stacked on narrow screens) */
