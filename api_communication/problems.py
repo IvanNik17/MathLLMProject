@@ -93,7 +93,12 @@ def check_equation(latex):
     except AnswerFormatError as exc:
         raise ProblemError(str(exc)) from exc
 
-    expression = left - right
+    # Moved to "expression = 0" by subtracting the side without x from the side with it, so "0 = x^2 - 4" stays x^2 - 4 (not 4 - x^2) and the graph, video and explanation show what the student typed.
+    # When both sides (or neither) have x, the right side is subtracted from the left, as before.
+    if left.free_symbols or not right.free_symbols:
+        expression = left - right
+    else:
+        expression = right - left
     if expression.has(sp.zoo, sp.oo, sp.nan):
         raise ProblemError("It doesn't work out to a number. Is something divided by zero?")
     if expression.has(sp.I):

@@ -19,6 +19,9 @@ from math_helper.expression_converter import AnswerFormatError, parse_period_ans
     (r"\exponentialE^{x} = 5", "exp(x) - 5"),  # how MathLive writes e
     (r"x^2 = -1", "x**2 + 1"),             # no solutions is fine
     (r"\sin(x) = 2", "sin(x) - 2"),        # also no solutions, so not periodic
+    (r"0 = x^2 - 4", "x**2 - 4"),          # x only on the right: it keeps the sign it was typed with
+    (r"5 = x^2", "x**2 - 5"),
+    (r"x = 3 - x", "2*x - 3"),             # x on both sides: right is subtracted from left
 ])
 def test_usable_equations(latex, expression):
     assert check_equation(latex)[1] == expression
