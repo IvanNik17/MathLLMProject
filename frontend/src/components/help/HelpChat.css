@@ -1,51 +1,92 @@
+/* The hint section in the sidebar of the answer page */
 
 .help-chat {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  width: 100%;
-  max-width: 600px;
-  margin-left: auto;
-  padding: 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: var(--color-background);
+  padding-top: 20px;
 }
 
-.help-chat__close {
-  align-self: flex-end;
-  border: none;
-  background: transparent;
-  font-size: 26px;
-  cursor: pointer;
-  color: var(--color-text-muted);
-}
-
-.help-chat__send {
-  align-self: flex-start;
-  padding: 12px 20px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  background: var(--color-surface);
+.help-chat__title {
+  margin: 0;
+  font-size: 20px;
   color: var(--color-text);
 }
 
-.help-chat__send:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+/* --- One tab per hint. The ones not asked for yet are disabled. --- */
+
+.help-chat__steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }
+
+.help-chat__step {
+  padding: 8px 4px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+  background: none;
+  border: none;
+  border-top: 3px solid var(--color-accent-soft);
+}
+
+.help-chat__step:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+/* The hint that is showing */
+.help-chat__step[aria-pressed='true'] {
+  font-weight: 700;
+  color: var(--color-text);
+  border-top-color: var(--color-accent);
+}
+
+.help-chat__step:disabled {
+  color: var(--color-text-faint);
+  border-top-color: var(--color-border);
+}
+
+/* --- The hint itself --- */
 
 .help-chat__message {
+  margin: 0;
   padding: 16px;
-  border-radius: 8px;
-  background: var(--color-surface);
-  color: var(--color-text);
   line-height: 1.5;
+  /* Keeps the line breaks between the numbered steps */
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
 }
 
 .help-chat__error {
   margin: 0;
   color: var(--color-incorrect);
+}
+
+.help-chat__done {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+/* --- The button that asks for the next hint --- */
+
+.help-chat__next {
+  padding: 14px 20px;
+  font-size: 16px;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-accent-soft);
+  border-radius: var(--radius-small);
+  transition: background 0.15s;
+}
+
+.help-chat__next:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+.help-chat__next:disabled {
+  opacity: 0.5;
 }

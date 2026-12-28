@@ -1,5 +1,28 @@
 from openai import OpenAI
 
+# What each hint should contain, from the gentlest to the most direct. The first request gets the first one, and so on.
+# To add or remove a step, change this list and HINT_STEPS in frontend/src/components/help/HelpChat.tsx.
+HINT_INSTRUCTIONS = [
+    # 1: a nudge
+    """Give the student one short hint that helps them make progress.
+- Point them towards a useful idea or observation, without telling them exactly what to do.
+- If they have no answer, help them get started.
+- If they have a proposed answer, guide them towards checking or improving it.
+- Write 1-3 sentences.""",
+    # 2: the method, and how to begin
+    """The first hint was not enough, so be more direct this time.
+- Name a method that works for this problem, and say in a few words why it fits.
+- Tell the student exactly what to do first, using the numbers from this problem.
+- Stop after that first step, and leave the rest to the student.
+- Write 2-4 sentences.""",
+    # 3: every step, except the final answer
+    """The student is still stuck after two hints, so explain clearly how to solve the problem from start to finish.
+- Write a numbered list of 3-5 short steps, each on its own line.
+- In each step, say exactly what to do, using the numbers from this problem.
+- Make the last step the calculation that gives the solutions, but leave that calculation to the student. Do not write down the solutions.""",
+]
+MAX_HINTS = len(HINT_INSTRUCTIONS)
+
 
 class LLMExplainer:
 
@@ -150,30 +173,43 @@ Student's period:
 """
         return facts
 
-    def generate_hint(self, problem, student_answer):
+    def generate_hint(self, problem, student_answer, previous_hints=()):
+        """The student's next hint. Each hint they have already had (previous_hints, oldest first) makes the next one more direct."""
+        instructions = HINT_INSTRUCTIONS[len(previous_hints)]
+
+        if previous_hints:
+            numbered = "\n".join(f"Hint {number}: {hint}" for number, hint in enumerate(previous_hints, start=1))
+            earlier_hints = f"""
+The student has already had these hints, and they were not enough:
+{numbered}
+
+Do not just repeat or rephrase them. Go further than they did, and if they named a method, keep using that same method.
+"""
+        else:
+            earlier_hints = ""
+
         prompt = f"""
-        You are MathWiz, a mathematics tutor.
+You are MathWiz, a mathematics tutor.
 
-        A student is working on this problem:
-        {problem}
+A student is working on this problem:
+{problem}
 
-        The student has pressed the Help button.
+The student's current answer:
+{student_answer.strip() or "Nothing written yet"}
+{earlier_hints}
+YOUR TASK:
+{instructions}
 
-        Give the student one personalized hint that helps
-        them make progress with the problem.
+RULES:
+- Consider the student's current answer.
+- Never reveal the final solutions.
+- Never say whether the student's answer is right or wrong. You can suggest how they could check it themselves.
+- Do not repeat the entire problem.
+- Speak directly to the student using "you" and "your."
+- Write plain text only: no LaTeX, no Markdown and no headings. Write powers as x^2.
 
-        Rules:
-        - Consider their current answer.
-        - Do not immediately reveal the final solution.
-        - Do not repeat the entire problem.
-        - Keep the response concise (1-3 sentences).
-        - If they have no answer, help them get started.
-        - If they have a proposed answer, guide them
-          towards checking or improving it.
-        - Never independently verify mathematical answers.
-
-        Return only the hint.
-        """
+Return only the hint.
+"""
 
         response = self.client.chat.completions.create(
             model=self.model,
@@ -181,7 +217,6 @@ Student's period:
                 {"role": "user", "content": prompt}
             ]
         )
-
 
         return response.choices[0].message.content.strip()
 
@@ -218,15 +253,19 @@ if __name__ == "__main__":
 
     explanation = llm.explain(plan)
 
-    hint = llm.generate_hint(
-        problem="x**2 - 4 = 0",
-        student_answer="x = 2",
-        conversation_history=[]
-    )
+    hints = []
+    while len(hints) < MAX_HINTS:
+        hints.append(llm.generate_hint(
+            problem="x**2 - 4 = 0",
+            student_answer="x = 2",
+            previous_hints=hints
+        ))
 
-    print("\nLLM Hint:")
-    print("---------")
-    print(hint)
+    print("\nLLM Hints:")
+    print("----------")
+    for hint in hints:
+        print(hint)
+        print()
 
     print()
     print("LLM Explanation:")

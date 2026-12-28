@@ -44,33 +44,6 @@
   flex-direction: column;
   gap: 24px;
 }
-.answer-page__hint-section {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding-top: 20px;
-  flex: 1;
-}
-.answer-page__hint-section h3 {
-  margin: 0;
-  font-size: 20px;
-  color: var(--color-text);
-}
-
-.answer-page__generate-hint {
-  padding: 14px 20px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
-  font-size: 16px;
-  transition: background 0.2s ease;
-}
-
-.answer-page__generate-hint:hover {
-  background: var(--color-border);
-}
 
 /* --- The equation --- */
 

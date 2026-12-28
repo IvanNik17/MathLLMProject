@@ -5,14 +5,14 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from api_communication import config
 from api_communication.animation_store import AnimationStore
 from api_communication.attempt_jobs import AttemptRunner
 from api_communication.custom_problems import CustomProblemChecker, ServerBusyError
 from api_communication.problems import MAX_SOLUTIONS, ProblemBook, ProblemError
-from llm.llm_explainer import LLMExplainer
+from llm.llm_explainer import MAX_HINTS, LLMExplainer
 from math_helper.expression_converter import AnswerFormatError, parse_numeric_answer, parse_period_answer
 from visualize.manim_renderer import ManimRenderer
 
@@ -92,6 +92,8 @@ class AttemptRequest(BaseModel):
 class HelpRequest(BaseModel):
     problem: str
     student_answer: str = ""
+    # The hints the student already has for this problem, oldest first. The more there are, the more direct the next one is.
+    previous_hints: list[str] = Field(default=[], max_length=MAX_HINTS - 1)
 
 # The data the frontend must send to have a student's own equation checked
 class ProblemCheckRequest(BaseModel):
@@ -211,7 +213,8 @@ async def get_help(request: HelpRequest):
         response = await asyncio.to_thread(
             llm.generate_hint,
             request.problem,
-            request.student_answer
+            request.student_answer,
+            request.previous_hints
         )
 
         return {"response": response}

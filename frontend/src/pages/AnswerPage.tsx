@@ -12,17 +12,27 @@ type AnswerPageProps = {
   /** The period from the previous attempt, or null if there was none (or it said "not periodic") */
   initialPeriod: string | null;
   errorMessage: string | null;
+  /** The hints the student has had for this problem, oldest first */
+  hints: string[];
+  onHintsChange: (hints: string[]) => void;
   /** `period` is null when the student says the function isn't periodic */
   onSubmit: (answers: string[], period: string | null) => void;
 };
 
-export default function AnswerPage({ problem, initialAnswers, initialPeriod, errorMessage, onSubmit}: AnswerPageProps) {
+export default function AnswerPage({
+  problem,
+  initialAnswers,
+  initialPeriod,
+  errorMessage,
+  hints,
+  onHintsChange,
+  onSubmit,
+}: AnswerPageProps) {
   const [answers, setAnswers] = useState<AnswerEntry[]>(() =>
     initialAnswers.length > 0 ? initialAnswers.map((latex) => createAnswer(latex)) : [createAnswer()],
   );
   // null: "not periodic" (the switch is off)
   const [period, setPeriod] = useState<string | null>(initialPeriod);
-const [isHelpOpen, setIsHelpOpen] = useState(false);
   // Only allow checking once no empty boxes are left (e.g. a fraction with nothing below the line).
   // MathLive writes an empty box as "\placeholder{}" in the LaTeX.
   const filledAnswers = answers.map((answer) => answer.latex).filter((latex) => latex.trim() !== '');
@@ -52,27 +62,12 @@ const [isHelpOpen, setIsHelpOpen] = useState(false);
                 <MathDisplay latex={problem.equationLatex} className="answer-page__equation" />
                 </section>
 
-               <section className="answer-page__hint-section">
-
-                  <h3>Hint:</h3>
-
-                  {isHelpOpen && (
-                    <HelpChat
-                      problem={`${problem.title}: ${problem.equationLatex}`}
-                      studentAnswer={solutionsText + periodText}
-                      onClose={() => setIsHelpOpen(false)}
-                    />
-                  )}
-
-                  <button
-                    type="button"
-                    className="answer-page__generate-hint"
-                    onClick={() => setIsHelpOpen(true)}
-                  >
-                    Generate Hint
-                  </button>
-
-                </section>
+               <HelpChat
+                 problem={`${problem.title}: ${problem.equationLatex}`}
+                 studentAnswer={solutionsText + periodText}
+                 hints={hints}
+                 onHintsChange={onHintsChange}
+               />
 
            </aside>
             <main className="answer-page__main">

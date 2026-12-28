@@ -50,6 +50,8 @@ export default function App() {
   const [answers, setAnswers] = useState<string[]>([]);
   // The period the student gave, or null if they said the function isn't periodic
   const [period, setPeriod] = useState<string | null>(null);
+  // The hints the student has had for the current problem. Kept here so they are still there after "Try again".
+  const [hints, setHints] = useState<string[]>([]);
   const [result, setResult] = useState<AttemptResult | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   // The backend's latest report while it checks the attempt (which step it's on)
@@ -113,6 +115,7 @@ export default function App() {
     setProblemIndex(index);
     setAnswers([]);
     setPeriod(null);
+    setHints([]);
     setResult(null);
     setSubmitError(null);
     setPhase('answering');
@@ -165,6 +168,7 @@ export default function App() {
       setProblemIndex(0);
       setAnswers([]);
       setPeriod(null);
+      setHints([]);
       setResult(null);
       setSubmitError(null);
     } else if (removedIndex < problemIndex) {
@@ -225,6 +229,8 @@ export default function App() {
         initialAnswers={answers}
         initialPeriod={period}
         errorMessage={submitError}
+        hints={hints}
+        onHintsChange={setHints}
         onSubmit={(submittedAnswers, submittedPeriod) => handleSubmit(problem, submittedAnswers, submittedPeriod)}
       />
     );

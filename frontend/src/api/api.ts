@@ -95,9 +95,14 @@ export type HelpResponse = {
   response: string;
 };
 
+/**
+ * Asks the AI tutor for the next hint.
+ * `previousHints` are the hints the student already has for this problem: the more there are, the more direct the next one is.
+ */
 export async function sendHelpMessage(
   problem: string,
   studentAnswer: string,
+  previousHints: string[],
 ): Promise<HelpResponse> {
   return request<HelpResponse>('/help', {
     method: 'POST',
@@ -105,6 +110,7 @@ export async function sendHelpMessage(
     body: JSON.stringify({
       problem,
       student_answer: studentAnswer,
+      previous_hints: previousHints,
     }),
   });
 }
