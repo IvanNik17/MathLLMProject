@@ -48,7 +48,7 @@ class WrongSolutionScene(BaseMathScene):
         )
 
         
-
+        #Scene start
         title, equation = self.create_header()
 
         
@@ -74,11 +74,14 @@ class WrongSolutionScene(BaseMathScene):
         )
 
 
-
-        self.show_student_roots(axes)
+        #Student answers
+        student_dots, student_labels = self.show_student_roots(axes)
 
         self.wait(2)
 
+        self.play(
+            Unwrite(student_labels)
+        )
 
         # =================================
         # Stage 4: Investigate x = 3
@@ -146,6 +149,10 @@ class WrongSolutionScene(BaseMathScene):
 
             self.wait(2)
 
+            self.play(
+                Unwrite(value_text, investigate_text)
+            )
+
 
         # =================================
         # Stage 5: Reveal correct root
@@ -157,19 +164,7 @@ class WrongSolutionScene(BaseMathScene):
 
 
         if missing_points:
-
-            for root, _ in missing_points:
-
-                correct_marker = create_root_marker(
-                    axes,
-                    root,
-                    color=GREEN,
-                    label=f"Correct: x={root:.3f}"
-                )
-
-                self.play(
-                    GrowFromCenter(correct_marker)
-                )
+            self.show_missing_roots(axes, missing_points)
 
             formatted_roots = ", ".join(
                 f"{root:.3f}"

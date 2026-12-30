@@ -5,6 +5,7 @@ from math_helper.expression_evaluator import ExpressionEvaluator
 from visualize.manim_utils import create_root_marker
 from visualize.manim_utils import create_period_brace
 from visualize.manim_utils import create_brace_label
+from visualize.manim_utils import create_side_text
 
 from visualize.manim_utils import (
     create_dynamic_axes,
@@ -99,22 +100,31 @@ class BaseMathScene(Scene):
 
         dots = []
         texts = []
-        elevated = True
+
+        t = create_side_text(axes, "Your answers:")
+        t.to_edge(RIGHT)
+        self.play(Write(t))
+
+        bottom_text = t
 
         for root in plan.student_roots():
-
-            elevated = not elevated
 
             marker = create_root_marker(
                 axes,
                 root,
                 color=RED,
-                label=f"Student: x={format_number(root)}",
-                elevated=elevated
+                label=f"x={format_number(root)}",
+                elevated=False
             )
 
+            root_label = create_side_text(axes, f"x={root}")
+            root_label.next_to(bottom_text, DOWN)
+            root_label.to_edge(RIGHT)
+            bottom_text = root_label
+
             self.play(
-                GrowFromCenter(marker)
+                GrowFromCenter(marker),
+                Write(root_label)
             )
             dots.append(marker[0])
             texts.append(marker[1])
@@ -128,18 +138,15 @@ class BaseMathScene(Scene):
 
         dots = []
         texts = []
-        elevated = True
 
         for root in plan.correct_roots():
-
-            elevated = not elevated
 
             marker = create_root_marker(
                 axes,
                 root,
                 color=GREEN,
                 label=f"Correct: x={format_number(root)}",
-                elevated=elevated,
+                elevated=True
             )
 
             self.play(
@@ -251,6 +258,35 @@ class BaseMathScene(Scene):
 
         #return brace
         return brace, brace_text, second_period_marker[0], second_period_marker[1]
+
+    def show_missing_roots(self, axes, missing_points):
+        t = create_side_text(axes, "Roots:")
+        t.to_edge(LEFT)
+        t.next_to(t, UP)
+        self.play(Write(t))
+
+        bottom_text = t
+
+        i = 0
+        for root, _ in missing_points:
+            correct_marker = create_root_marker(
+                axes,
+                root,
+                color=GREEN,
+                label=f"x{i}",  # Old label: f"Correct: x={root:.3f}"
+                elevated=True
+            )
+
+            root_label = create_side_text(axes, f"x{i}={round(root, 2)}")
+            root_label.next_to(bottom_text, DOWN)
+            root_label.to_edge(LEFT)
+            bottom_text = root_label
+
+            self.play(
+                GrowFromCenter(correct_marker),
+                Write(root_label)
+            )
+            i += 1
         
 
 

@@ -159,15 +159,14 @@ def create_root_marker(
             label
         ).scale(0.4)
 
-
-        # put labels above by default
-        text.next_to(
-            dot,
-            UP
-        )
-
-        print(elevated)
+        #Should label be above or below the dot?
         if elevated:
+            text.next_to(
+                dot,
+                UP
+            )
+        else:
+            # put labels below by default
             text.next_to(
                 dot,
                 DOWN
@@ -273,6 +272,14 @@ def calculate_step(value_range):
 
     return 50
 
+def create_side_text(axes, text):
+    t = Text(
+        text
+    )
+    t.scale(0.5)
+    t.next_to(axes, LEFT)
+    return t
+
 
 def create_period_brace(axes, start_x, period):
     #calculate end point
@@ -314,5 +321,6 @@ def create_brace_label(brace, text):
     label = Text(text).scale(0.5)
     brace.put_at_tip(label)
     return label
+
 def format_number(value):
     return f"{value:.3f}".rstrip("0").rstrip(".")
