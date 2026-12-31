@@ -150,12 +150,15 @@ Student's period:
 """
         return facts
 
-    def generate_hint(self, problem, student_answer):
+    def generate_hint(self, problem, student_answer=""):
         prompt = f"""
         You are MathWiz, a mathematics tutor.
 
         A student is working on this problem:
         {problem}
+
+        Their current answer:
+        {student_answer if student_answer else "No answer provided yet."}
 
         The student has pressed the Help button.
 
@@ -182,6 +185,57 @@ Student's period:
             ]
         )
 
+        return response.choices[0].message.content.strip()
+
+    def elaborate_hint(self, problem, student_answer, previous_hint):
+        prompt = f"""
+        You are MathWiz, a mathematics tutor helping a student
+        understand a mathematical assignment.
+
+        The student has already received an initial hint and
+        has requested a more detailed explanation.
+
+        Assignment:
+        {problem}
+
+        Student's current answer:
+        {student_answer}
+
+        Previous hint:
+        {previous_hint}
+
+        YOUR TASK:
+        Elaborate on the previous hint by explaining the
+        assignment and the mathematical concepts involved
+        in greater detail.
+
+        RULES:
+        - Build upon the previous hint rather than repeating it.
+        - Explain why the suggested approach is useful.
+        - Break down difficult concepts into understandable steps.
+        - Give the student a clearer idea of how to approach
+          the assignment.
+        - Consider the student's current answer.
+        - Use examples where they help explain a concept,
+          but do not solve the actual assignment.
+        - Do not reveal the final answer.
+        - Do not invent information about the assignment.
+        - Never independently verify mathematical answers.
+        - Use clear and beginner-friendly language.
+        - Be more detailed than the original hint.
+
+        LENGTH:
+        Write approximately 3-6 sentences.
+
+        Return only the explanation.
+        """
+
+        response = self.client.chat.completions.create(
+            model=self.model,
+            messages=[
+                {"role": "user", "content": prompt}
+            ]
+        )
 
         return response.choices[0].message.content.strip()
 
@@ -221,7 +275,6 @@ if __name__ == "__main__":
     hint = llm.generate_hint(
         problem="x**2 - 4 = 0",
         student_answer="x = 2",
-        conversation_history=[]
     )
 
     print("\nLLM Hint:")

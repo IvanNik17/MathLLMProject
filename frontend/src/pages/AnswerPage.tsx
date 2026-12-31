@@ -52,27 +52,25 @@ const [isHelpOpen, setIsHelpOpen] = useState(false);
                 <MathDisplay latex={problem.equationLatex} className="answer-page__equation" />
                 </section>
 
-               <section className="answer-page__hint-section">
+                    <section className="answer-page__hint-section">
+                      <h3>Hint:</h3>
 
-                  <h3>Hint:</h3>
-
-                  {isHelpOpen && (
-                    <HelpChat
-                      problem={`${problem.title}: ${problem.equationLatex}`}
-                      studentAnswer={solutionsText + periodText}
-                      onClose={() => setIsHelpOpen(false)}
-                    />
-                  )}
-
-                  <button
-                    type="button"
-                    className="answer-page__generate-hint"
-                    onClick={() => setIsHelpOpen(true)}
-                  >
-                    Generate Hint
-                  </button>
-
-                </section>
+                          {isHelpOpen ? (
+                            <HelpChat
+                              problem={`${problem.title}: ${problem.equationLatex}`}
+                              studentAnswer={solutionsText + periodText}
+                              onClose={() => setIsHelpOpen(false)}
+                            />
+                          ) : (
+                            <button
+                              type="button"
+                              className="answer-page__generate-hint"
+                              onClick={() => setIsHelpOpen(true)}
+                            >
+                              Generate Hint
+                            </button>
+                          )}
+                    </section>
 
            </aside>
             <main className="answer-page__main">

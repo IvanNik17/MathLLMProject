@@ -98,6 +98,7 @@ export type HelpResponse = {
 export async function sendHelpMessage(
   problem: string,
   studentAnswer: string,
+  previousHint?: string,
 ): Promise<HelpResponse> {
   return request<HelpResponse>('/help', {
     method: 'POST',
@@ -105,6 +106,8 @@ export async function sendHelpMessage(
     body: JSON.stringify({
       problem,
       student_answer: studentAnswer,
+      previous_hint: previousHint ?? null,
+      elaborate: !!previousHint,
     }),
   });
 }

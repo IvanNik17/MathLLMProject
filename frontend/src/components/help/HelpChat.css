@@ -24,11 +24,17 @@
 .help-chat__send {
   align-self: flex-start;
   padding: 12px 20px;
-  border: none;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   cursor: pointer;
   background: var(--color-surface);
   color: var(--color-text);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.help-chat__send:hover:not(:disabled) {
+  background: var(--color-surface-hover, var(--color-background));
+  border-color: var(--color-primary);
 }
 
 .help-chat__send:disabled {
@@ -41,8 +47,22 @@
   border-radius: 8px;
   background: var(--color-surface);
   color: var(--color-text);
-  line-height: 1.5;
+  line-height: 1.6;
   white-space: pre-wrap;
+}
+
+.help-chat__message--detailed {
+  border-left: 3px solid var(--color-primary);
+}
+
+.help-chat__message strong {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.help-chat__message p {
+  margin: 0;
+  line-height: 1.6;
 }
 
 .help-chat__error {

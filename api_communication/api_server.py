@@ -92,6 +92,8 @@ class AttemptRequest(BaseModel):
 class HelpRequest(BaseModel):
     problem: str
     student_answer: str = ""
+    previous_hint: str | None = None
+    elaborate: bool = False
 
 # The data the frontend must send to have a student's own equation checked
 class ProblemCheckRequest(BaseModel):
@@ -208,13 +210,30 @@ async def get_video(kind: str, filename: str):
 @app.post("/api/help")
 async def get_help(request: HelpRequest):
     try:
-        response = await asyncio.to_thread(
-            llm.generate_hint,
-            request.problem,
-            request.student_answer
-        )
+        if request.elaborate:
+            if not request.previous_hint:
+                raise HTTPException(
+                    status_code=422,
+                    detail="A previous hint is required."
+                )
+
+            response = await asyncio.to_thread(
+                llm.elaborate_hint,
+                request.problem,
+                request.student_answer,
+                request.previous_hint
+            )
+        else:
+            response = await asyncio.to_thread(
+                llm.generate_hint,
+                request.problem,
+                request.student_answer
+            )
 
         return {"response": response}
+
+    except HTTPException:
+        raise
 
     except Exception:
         log.exception("Failed to generate help")
